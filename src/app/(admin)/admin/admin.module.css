@@ -1,6 +1,11 @@
-﻿/* Admin Panel Styles */
+/* Admin Panel Styles */
 .container {
   min-height: 100vh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
   background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
   color: #ffffff;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -102,9 +107,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
   padding: 2rem;
   border-bottom: 1px solid #333333;
   background: rgba(26, 26, 46, 0.95);
+  min-width: 0;
+}
+
+.headerLeft {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .headerLeft h1 {
@@ -115,17 +128,23 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .headerLeft p {
   color: #cccccc;
   font-size: 1rem;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .headerRight {
   display: flex;
   gap: 1rem;
   align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .refreshButton,
@@ -192,6 +211,7 @@
   padding: 2rem;
   background: rgba(26, 26, 46, 0.95);
   border-bottom: 1px solid #333333;
+  min-width: 0;
 }
 
 .statCard {
@@ -201,6 +221,8 @@
   padding: 1.5rem;
   text-align: center;
   transition: all 0.2s ease;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .statCard:hover {
@@ -214,6 +236,9 @@
   font-weight: 700;
   color: #667eea;
   margin-bottom: 0.5rem;
+  word-break: break-all;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .statLabel {
@@ -221,6 +246,8 @@
   color: #cccccc;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 /* Navigation Tabs */
@@ -230,6 +257,8 @@
   padding: 1rem 2rem;
   background: rgba(26, 26, 46, 0.95);
   border-bottom: 1px solid #333333;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .tab {
@@ -258,6 +287,7 @@
 /* Content Area */
 .content {
   padding: 2rem;
+  min-width: 0;
 }
 
 .sectionHeader {
@@ -565,35 +595,116 @@
 @media (max-width: 768px) {
   .header {
     flex-direction: column;
+    align-items: stretch;
     gap: 1rem;
     text-align: center;
+    padding: 1rem;
+  }
+
+  .headerLeft {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .headerLeft h1 {
+    font-size: 1.35rem;
+  }
+
+  .headerLeft p {
+    font-size: 0.9rem;
   }
 
   .headerRight {
     flex-wrap: wrap;
     justify-content: center;
+    width: 100%;
+  }
+
+  .refreshButton,
+  .exportButton,
+  .clearButton,
+  .logoutButton {
+    padding: 0.65rem 1rem;
+    font-size: 0.9rem;
   }
 
   .statisticsSection {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
     padding: 1rem;
   }
 
+  .statCard {
+    padding: 1rem;
+  }
+
+  .statValue {
+    font-size: 1.25rem;
+  }
+
+  .statLabel {
+    font-size: 0.7rem;
+  }
+
   .tabs {
-    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+    gap: 0.5rem;
+  }
+
+  .tab {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .content {
+    padding: 1rem;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0 auto;
+  }
+
+  .usersSection,
+  .tradesSection,
+  .depositsSection,
+  .withdrawalsSection,
+  .settingsSection {
+    width: 100%;
+    min-width: 0;
+    margin: 0 auto;
+  }
+
+  .sectionHeader {
+    text-align: center;
   }
 
   .tableContainer {
-    overflow: visible;
+    overflow-x: visible;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 auto;
+    border-radius: 12px;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .usersTable,
   .depositsTable,
   .withdrawalsTable,
   .tradesTable {
-    min-width: 0;
+    display: block !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    table-layout: fixed;
     border-collapse: separate;
+  }
+
+  .usersTable tbody,
+  .depositsTable tbody,
+  .withdrawalsTable tbody,
+  .tradesTable tbody {
+    display: block;
   }
 
   .usersTable thead,
@@ -608,6 +719,8 @@
   .withdrawalsTable tr,
   .tradesTable tr {
     display: block;
+    width: 100%;
+    box-sizing: border-box;
     border: 1px solid #333333;
     border-radius: 12px;
     margin: 0.75rem 0;
@@ -622,9 +735,30 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0.85rem 1rem;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
     border-bottom: 1px solid rgba(51, 51, 51, 0.7);
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    flex-wrap: nowrap;
+  }
+
+  .usersTable td:not(.actions),
+  .depositsTable td:not(.actions),
+  .withdrawalsTable td:not(.actions),
+  .tradesTable td:not(.actions) {
+    overflow: hidden;
+  }
+
+  .cellValue {
+    flex: 1 1 0%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: right;
   }
 
   .usersTable td:last-child,
@@ -642,12 +776,37 @@
     font-weight: 600;
     color: #9ca3af;
     flex: 0 0 auto;
+    font-size: 0.8rem;
+  }
+
+  .usersTable td.walletAddress,
+  .usersTable td.userId,
+  .depositsTable td.walletAddress,
+  .withdrawalsTable td.walletAddress {
+    min-width: 0;
+  }
+
+  /* User ID, Wallet, Join Date, Last Activity: same compact monospace font as wallet on mobile */
+  .usersTable td.userId,
+  .usersTable td.walletAddress,
+  .usersTable td.joinDate,
+  .usersTable td.lastActivity {
+    font-family: 'Courier New', 'SF Mono', Monaco, Inconsolata, 'Roboto Mono', monospace;
+    font-size: 0.85rem;
+    word-break: break-all;
   }
 
   .actions {
-    justify-content: flex-start;
-    flex-direction: column;
-    gap: 0.25rem;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    gap: 0.5rem;
+  }
+
+  .editButton {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
   }
 }
 
@@ -958,7 +1117,7 @@
 /* Responsive Trades Table */
 @media (max-width: 768px) {
   .tradesTable {
-    min-width: 1000px;
+    min-width: 0;
   }
 
   .filterBar {

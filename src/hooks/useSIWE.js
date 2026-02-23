@@ -1,11 +1,21 @@
 import { useState, useCallback } from "react";
 import { useAccount, useSignMessage } from "wagmi";
 import { getAddress } from "viem";
-import { SiweMessage } from "siwe";
 import { authClient } from "@/lib/auth-client";
+import { buildPreparedSiweMessage } from "@/lib/siwe-payload";
 
 function mapSiweConstructionError(err) {
   const rawMessage = err?.message || "";
+  const code = err?.code;
+  if (code === "INVALID_NONCE") {
+    return "Wallet authentication nonce is invalid. Please reconnect and try again.";
+  }
+  if (code === "INVALID_DOMAIN" || code === "INVALID_URI") {
+    return "Wallet authentication domain is invalid. Refresh and try again.";
+  }
+  if (code === "INVALID_CHAIN_ID") {
+    return "Your wallet reported an unsupported chain id. Please switch to Ethereum Mainnet and try again.";
+  }
   if (rawMessage.includes("EIP-55")) {
     return "Wallet returned an address without the required checksum. Please switch networks in your wallet or reconnect.";
   }
@@ -84,17 +94,16 @@ export function useSIWE() {
       // Step 2: Create SIWE message with minimal required fields
       // Domain must match server config (hostname only, no port)
       const domain = window.location.hostname;
+      const uri = window.location.origin;
       let preparedMessage;
       try {
-        const message = new SiweMessage({
+        preparedMessage = buildPreparedSiweMessage({
           domain,
           address: checksumAddress,
-          uri: window.location.origin,
-          version: "1",
+          uri,
           chainId: normalizedChainId,
           nonce: nonceData.nonce,
         });
-        preparedMessage = message.prepareMessage();
       } catch (messageError) {
         const friendly = mapSiweConstructionError(messageError);
         if (friendly) {

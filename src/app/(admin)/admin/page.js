@@ -822,55 +822,67 @@ export default function AdminPage() {
                         className={styles.tableRow}
                       >
                         <td className={styles.userId} data-label="User ID">
-                          {user.id}
+                          <span className={styles.cellValue}>{user.id}</span>
                         </td>
                         <td
                           className={styles.walletAddress}
                           data-label="Wallet Address"
                         >
-                          {user.ethereumAddress || user.email || "N/A"}
+                          <span className={styles.cellValue}>
+                            {user.ethereumAddress || user.email || "N/A"}
+                          </span>
                         </td>
                         <td className={styles.joinDate} data-label="Join Date">
-                          {formatDate(user.createdAt)}
+                          <span className={styles.cellValue}>
+                            {formatDate(user.createdAt)}
+                          </span>
                         </td>
                         <td className={styles.deposits} data-label="Total Deposits">
-                          $
-                          {(user.totalDepositsUSD ?? 0).toLocaleString(
-                            "en-US",
-                            {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            }
-                          )}
+                          <span className={styles.cellValue}>
+                            $
+                            {(user.totalDepositsUSD ?? 0).toLocaleString(
+                              "en-US",
+                              {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              }
+                            )}
+                          </span>
                         </td>
                         <td
                           className={styles.withdrawals}
                           data-label="Total Withdrawals"
                         >
-                          $
-                          {(user.totalWithdrawalsUSD ?? 0).toLocaleString(
-                            "en-US",
-                            {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            }
-                          )}
+                          <span className={styles.cellValue}>
+                            $
+                            {(user.totalWithdrawalsUSD ?? 0).toLocaleString(
+                              "en-US",
+                              {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              }
+                            )}
+                          </span>
                         </td>
                         <td
                           className={styles.currentBalance}
                           data-label="Current Balance"
                         >
-                          $
-                          {(user.balance ?? 0).toLocaleString(
-                            "en-US",
-                            {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            }
-                          )}
+                          <span className={styles.cellValue}>
+                            $
+                            {(user.balance ?? 0).toLocaleString(
+                              "en-US",
+                              {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              }
+                            )}
+                          </span>
                         </td>
                         <td className={styles.lastActivity} data-label="Last Activity">
-                          {formatDate(user.createdAt)}
+                          <span className={styles.cellValue}>
+                            {formatDate(user.createdAt)}
+                          </span>
                         </td>
                         <td className={styles.status} data-label="Status">
                           <span

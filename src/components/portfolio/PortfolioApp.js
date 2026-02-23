@@ -879,7 +879,7 @@ export default function PortfolioApp() {
 
           <div className={styles.walletActions}>
             <button
-              className={styles.actionButton}
+              className={`${styles.actionButton} ${styles.depositButton}`}
               onClick={() => {
                 setShowDepositModal(true);
                 generateQRCode(getReceivingAddress(selectedToken));
@@ -890,7 +890,7 @@ export default function PortfolioApp() {
               Deposit
             </button>
             <button
-              className={styles.actionButton}
+              className={`${styles.actionButton} ${styles.withdrawButton}`}
               onClick={() => setShowWithdrawModal(true)}
               disabled={(!backendUser && !authUser) || ((backendUser?.balance || authUser?.balance || 0) <= 0)}
             >

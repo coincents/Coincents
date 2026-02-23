@@ -2,11 +2,11 @@ import { betterAuth } from "better-auth";
 import { siwe } from "better-auth/plugins";
 import { username as usernamePlugin } from "better-auth/plugins";
 import { admin as adminPlugin } from "better-auth/plugins";
-import { generateRandomString } from "better-auth/crypto";
 import { verifyMessage } from "viem";
 import { nextCookies } from "better-auth/next-js";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { PrismaClient } from "@prisma/client";
+import { generateSiweSafeNonce } from "./siwe-nonce";
 
 // Create a synchronous Prisma client for Better Auth
 const prisma = new PrismaClient({
@@ -44,7 +44,7 @@ export const auth = betterAuth({
     siwe({
       domain: process.env.NEXT_PUBLIC_SIWE_DOMAIN || "localhost",
       anonymous: true,
-      getNonce: async () => generateRandomString(32),
+      getNonce: async () => generateSiweSafeNonce(),
       verifyMessage: async ({ message, signature, address }) => {
         try {
           const isValid = await verifyMessage({
