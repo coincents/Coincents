@@ -753,31 +753,34 @@ export default function PortfolioApp() {
     }
   };
 
-   const formatVolume = (volume) => {
+  const formatVolume = (volume) => {
     if (!Number.isFinite(volume)) return "—";
     if (volume >= 1e9) return `$${(volume / 1e9).toFixed(1)}B`;
     if (volume >= 1e6) return `$${(volume / 1e6).toFixed(1)}M`;
     if (volume >= 1e3) return `$${(volume / 1e3).toFixed(1)}K`;
     return `$${volume.toFixed(0)}`;
   };
-  
+
   const formatPrice = (price) => {
+    if (!Number.isFinite(price)) return "—";
     if (price >= 1000)
-      return price.toLocaleString("en-US", {
+      return `$${price.toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      });
-    if (price >= 1) return price.toFixed(2);
-    if (price >= 0.01) return price.toFixed(4);
-    return price.toFixed(6);
+      })}`;
+    if (price >= 1) return `$${price.toFixed(2)}`;
+    if (price >= 0.01) return `$${price.toFixed(4)}`;
+    return `$${price.toFixed(6)}`;
   };
 
   const formatPriceChange = (change) => {
+    if (!Number.isFinite(change)) return "—";
     const sign = change >= 0 ? "+" : "";
     return `${sign}${change.toFixed(2)}%`;
   };
 
   const formatPriceChangeAmount = (amount) => {
+    if (!Number.isFinite(amount)) return null;
     const sign = amount >= 0 ? "+" : "";
     if (Math.abs(amount) >= 1)
       return `(${sign}$${Math.abs(amount).toFixed(2)})`;
@@ -788,11 +791,17 @@ export default function PortfolioApp() {
 
   const getCurrentBalance = () => balances[selectedToken] || "0.0000";
 
-  const gainingCoins = cryptoData.filter((coin) => coin.priceChange > 0).length;
-  const decliningCoins = cryptoData.filter(
-    (coin) => coin.priceChange < 0
+  const gainingCoins = cryptoData.filter(
+    (coin) => Number.isFinite(coin.priceChange) && coin.priceChange > 0
   ).length;
-  const totalVolume = cryptoData.reduce((sum, coin) => sum + coin.volume, 0);
+  const decliningCoins = cryptoData.filter(
+    (coin) => Number.isFinite(coin.priceChange) && coin.priceChange < 0
+  ).length;
+  const totalVolume = cryptoData.reduce(
+    (sum, coin) =>
+      Number.isFinite(coin.volume) ? (sum ?? 0) + coin.volume : sum,
+    null
+  );
 
   if (!isConnected || !rkAddress) {
     return (
@@ -1226,14 +1235,14 @@ export default function PortfolioApp() {
                   </div>
                   <div className={styles.cryptoListCenter}>
                     <div className={styles.cryptoPrice}>
-                      ${formatPrice(coin.price)}
+                      {formatPrice(coin.price)}
                     </div>
                     <div className={styles.cryptoChange}>
                       <span
                         className={
-                          coin.priceChange >= 0
-                            ? styles.positive
-                            : styles.negative
+                          Number.isFinite(coin.priceChange)
+                            ? (coin.priceChange >= 0 ? styles.positive : styles.negative)
+                            : undefined
                         }
                       >
                         {formatPriceChange(coin.priceChange)}{" "}
@@ -1245,15 +1254,17 @@ export default function PortfolioApp() {
                     <div className={styles.cryptoVolume}>
                       Volume: {formatVolume(coin.volume)}
                     </div>
-                    <div className={styles.cryptoTrend}>
-                      <span
-                        className={
-                          coin.priceChange >= 0 ? styles.bull : styles.bear
-                        }
-                      >
-                        {coin.priceChange >= 0 ? "↗ BULL" : "↘ BEAR"}
-                      </span>
-                    </div>
+                    {Number.isFinite(coin.priceChange) && (
+                      <div className={styles.cryptoTrend}>
+                        <span
+                          className={
+                            coin.priceChange >= 0 ? styles.bull : styles.bear
+                          }
+                        >
+                          {coin.priceChange >= 0 ? "↗ BULL" : "↘ BEAR"}
+                        </span>
+                      </div>
+                    )}
                     <button
                       className={styles.tradeButton}
                       onClick={() => router.push(`/trade?symbol=${coin.symbol}`)}
