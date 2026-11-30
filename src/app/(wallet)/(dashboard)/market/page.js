@@ -140,6 +140,7 @@ export default function MarketPage() {
   };
 
   const formatVolume = (volume) => {
+    if (!Number.isFinite(volume)) return "—";
     if (volume >= 1e9) return `$${(volume / 1e9).toFixed(1)}B`;
     if (volume >= 1e6) return `$${(volume / 1e6).toFixed(1)}M`;
     if (volume >= 1e3) return `$${(volume / 1e3).toFixed(1)}K`;
@@ -147,22 +148,25 @@ export default function MarketPage() {
   };
 
   const formatPrice = (price) => {
+    if (!Number.isFinite(price)) return "—";
     if (price >= 1000)
-      return price.toLocaleString("en-US", {
+      return `$${price.toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      });
-    if (price >= 1) return price.toFixed(2);
-    if (price >= 0.01) return price.toFixed(4);
-    return price.toFixed(6);
+      })}`;
+    if (price >= 1) return `$${price.toFixed(2)}`;
+    if (price >= 0.01) return `$${price.toFixed(4)}`;
+    return `$${price.toFixed(6)}`;
   };
 
   const formatPriceChange = (change) => {
+    if (!Number.isFinite(change)) return "—";
     const sign = change >= 0 ? "+" : "";
     return `${sign}${change.toFixed(2)}%`;
   };
 
   const formatPriceChangeAmount = (amount) => {
+    if (!Number.isFinite(amount)) return null;
     if (Math.abs(amount) >= 1e9) return `$${(amount / 1e9).toFixed(1)}B`;
     if (Math.abs(amount) >= 1e6) return `$${(amount / 1e6).toFixed(1)}M`;
     if (Math.abs(amount) >= 1e3) return `$${(amount / 1e3).toFixed(1)}K`;
@@ -170,6 +174,7 @@ export default function MarketPage() {
   };
 
   const formatMarketCap = (marketCap) => {
+    if (!Number.isFinite(marketCap)) return "—";
     if (marketCap >= 1e12) return `$${(marketCap / 1e12).toFixed(2)}T`;
     if (marketCap >= 1e9) return `$${(marketCap / 1e9).toFixed(2)}B`;
     if (marketCap >= 1e6) return `$${(marketCap / 1e6).toFixed(2)}M`;
@@ -225,14 +230,14 @@ export default function MarketPage() {
                     </div>
                     <div className={styles.cryptoListCenter}>
                       <div className={styles.cryptoPrice}>
-                        ${formatPrice(coin.price)}
+                        {formatPrice(coin.price)}
                       </div>
                       <div className={styles.cryptoChange}>
                         <span
                           className={
-                            coin.priceChange >= 0
-                              ? styles.positive
-                              : styles.negative
+                            Number.isFinite(coin.priceChange)
+                              ? (coin.priceChange >= 0 ? styles.positive : styles.negative)
+                              : undefined
                           }
                         >
                           {formatPriceChange(coin.priceChange)}{" "}
@@ -244,15 +249,17 @@ export default function MarketPage() {
                       <div className={styles.cryptoVolume}>
                         Volume: {formatVolume(coin.volume)}
                       </div>
-                      <div className={styles.cryptoTrend}>
-                        <span
-                          className={
-                            coin.priceChange >= 0 ? styles.bull : styles.bear
-                          }
-                        >
-                          {coin.priceChange >= 0 ? "↗ BULL" : "↘ BEAR"}
-                        </span>
-                      </div>
+                      {Number.isFinite(coin.priceChange) && (
+                        <div className={styles.cryptoTrend}>
+                          <span
+                            className={
+                              coin.priceChange >= 0 ? styles.bull : styles.bear
+                            }
+                          >
+                            {coin.priceChange >= 0 ? "↗ BULL" : "↘ BEAR"}
+                          </span>
+                        </div>
+                      )}
                       <div className={styles.cryptoActions}>
                         <button
                           className={styles.tradeButton}
@@ -312,13 +319,13 @@ export default function MarketPage() {
                       {selectedCrypto.name}
                     </div>
                     <div className={styles.modalCryptoPrice}>
-                      ${formatPrice(selectedCrypto.price)}
+                      {formatPrice(selectedCrypto.price)}
                     </div>
                     <div
                       className={`${styles.modalCryptoChange} ${
-                        selectedCrypto.priceChange >= 0
-                          ? styles.positive
-                          : styles.negative
+                        Number.isFinite(selectedCrypto.priceChange)
+                          ? (selectedCrypto.priceChange >= 0 ? styles.positive : styles.negative)
+                          : ""
                       }`}
                     >
                       {formatPriceChange(selectedCrypto.priceChange)}
@@ -403,7 +410,7 @@ export default function MarketPage() {
                         </div>
                         <div className={styles.wishlistItemRight}>
                           <div className={styles.wishlistPrice}>
-                            ${formatPrice(item.price)}
+                            {formatPrice(item.price)}
                           </div>
                           <button
                             className={styles.removeWishlistButton}
