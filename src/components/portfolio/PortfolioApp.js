@@ -753,13 +753,14 @@ export default function PortfolioApp() {
     }
   };
 
-  const formatVolume = (volume) => {
+   const formatVolume = (volume) => {
+    if (!Number.isFinite(volume)) return "—";
     if (volume >= 1e9) return `$${(volume / 1e9).toFixed(1)}B`;
     if (volume >= 1e6) return `$${(volume / 1e6).toFixed(1)}M`;
     if (volume >= 1e3) return `$${(volume / 1e3).toFixed(1)}K`;
     return `$${volume.toFixed(0)}`;
   };
-
+  
   const formatPrice = (price) => {
     if (price >= 1000)
       return price.toLocaleString("en-US", {
