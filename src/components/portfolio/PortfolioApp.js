@@ -3,7 +3,7 @@
 import styles from "../../styles/Landing.module.css";
 import dashboard from "./PortfolioDashboard.module.css";
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useAccount } from "wagmi";
 import { ethers } from "ethers";
 import QRCode from "qrcode";
@@ -25,7 +25,6 @@ import { authClient } from "@/lib/auth-client";
 import { useSIWE } from "@/hooks/useSIWE";
 
 export default function PortfolioApp() {
-  const router = useRouter();
   const { address: rkAddress, isConnected } = useAccount();
   
   // SIWE authentication
@@ -1150,56 +1149,48 @@ export default function PortfolioApp() {
             <button onClick={() => window.location.reload()}>Refresh</button>
           </div>
         </div>
-        <div className={dashboard.tablePanel}>
-          <table className={dashboard.table}>
-            <caption className={dashboard.srOnly}>Cryptocurrency market prices and trends</caption>
-            <thead>
-              <tr>
-                <th scope="col">Asset</th>
-                <th scope="col">Price (USD)</th>
-                <th scope="col">24h change</th>
-                <th scope="col" className={dashboard.volume}>24h volume</th>
-                <th scope="col" className={dashboard.trend}>7d trend</th>
-                <th scope="col"><span className={dashboard.srOnly}>Actions</span></th>
+        <table className={dashboard.table}>
+          <caption className={dashboard.srOnly}>Cryptocurrency market prices and trends</caption>
+          <thead>
+            <tr>
+              <th scope="col">Asset</th>
+              <th scope="col">Price (USD)</th>
+              <th scope="col">24h change</th>
+              <th scope="col" className={dashboard.volume}>24h volume</th>
+              <th scope="col" className={dashboard.trend}>7d trend</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visibleAssets.map((coin) => (
+              <tr key={coin.id}>
+                <th scope="row">
+                  <Link
+                    className={dashboard.asset}
+                    href={{ pathname: "/trade", query: { symbol: coin.symbol } }}
+                    prefetch={false}
+                  >
+                    {coin.image && <img src={coin.image} alt="" width="32" height="32" />}
+                    <div><strong>{coin.name}</strong><span>{coin.symbol}</span></div>
+                  </Link>
+                </th>
+                <td>{formatPrice(coin.price)}</td>
+                <td className={Number.isFinite(coin.priceChange)
+                  ? (coin.priceChange >= 0 ? dashboard.up : dashboard.down)
+                  : undefined}>
+                  {formatPriceChange(coin.priceChange)}
+                </td>
+                <td className={dashboard.volume}>{formatVolume(coin.volume)}</td>
+                <td className={dashboard.trend}><AssetTrend prices={coin.sparkline} /></td>
               </tr>
-            </thead>
-            <tbody>
-              {visibleAssets.map((coin) => (
-                <tr key={coin.id}>
-                  <th scope="row">
-                    <div className={dashboard.asset}>
-                      {coin.image && <img src={coin.image} alt="" width="32" height="32" />}
-                      <div><strong>{coin.name}</strong><span>{coin.symbol}</span></div>
-                    </div>
-                  </th>
-                  <td>{formatPrice(coin.price)}</td>
-                  <td className={Number.isFinite(coin.priceChange)
-                    ? (coin.priceChange >= 0 ? dashboard.up : dashboard.down)
-                    : undefined}>
-                    {formatPriceChange(coin.priceChange)}
-                  </td>
-                  <td className={dashboard.volume}>{formatVolume(coin.volume)}</td>
-                  <td className={dashboard.trend}><AssetTrend prices={coin.sparkline} /></td>
-                  <td>
-                    <button
-                      className={dashboard.trade}
-                      aria-label={`Trade ${coin.symbol}`}
-                      onClick={() => router.push(`/trade?symbol=${coin.symbol}`)}
-                    >
-                      Trade <span aria-hidden="true">↗</span>
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {visibleAssets.length === 0 && (
-            <p className={dashboard.empty} role="status">
-              {isLoading ? "Loading market data…" : cryptoData.length === 0
-                ? "Market data is temporarily unavailable." : "No assets match your search."}
-            </p>
-          )}
-        </div>
+            ))}
+          </tbody>
+        </table>
+        {visibleAssets.length === 0 && (
+          <p className={dashboard.empty} role="status">
+            {isLoading ? "Loading market data…" : cryptoData.length === 0
+              ? "Market data is temporarily unavailable." : "No assets match your search."}
+          </p>
+        )}
       </section>
       <nav className={dashboard.shortcuts} aria-label="Portfolio shortcuts">
         <button

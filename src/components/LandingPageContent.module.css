@@ -1,7 +1,7 @@
 .home {
   min-height: 100svh;
-  color: #f3f5ee;
-  background: radial-gradient(ellipse at 78% 30%, #1b301f 0, transparent 48%), #101410;
+  color: var(--foreground);
+  background: var(--site-glow);
   font-family: var(--font-geist-sans), Arial, sans-serif;
   padding-inline: clamp(20px, 5vw, 80px);
 }
@@ -37,15 +37,15 @@
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  color: #101410;
-  background: #c6f66b;
+  color: var(--background);
+  background: var(--site-accent);
 }
 
 .headerLink, .description, .platform p {
-  color: #b4bfb1;
+  color: var(--site-muted);
 }
 
-.headerLink:hover { color: #c6f66b; }
+.headerLink:hover { color: var(--site-accent); }
 
 .hero {
   display: grid;
@@ -61,7 +61,7 @@
 }
 
 .eyebrow {
-  color: #c6f66b;
+  color: var(--site-accent);
   text-transform: uppercase;
   letter-spacing: .12em;
   margin-bottom: 20px;
@@ -73,7 +73,7 @@
   letter-spacing: -.075em;
 }
 
-.intro em { color: #c6f66b; font-style: normal; }
+.intro em { color: var(--site-accent); font-style: normal; }
 
 .description {
   max-width: 34ch;
@@ -91,12 +91,12 @@
   min-height: 48px;
   padding-inline: 19px;
   border-radius: 10px;
-  background: #c6f66b;
-  color: #101410;
+  background: var(--site-accent);
+  color: var(--background);
   font-weight: 700;
 }
 
-.button:hover { background: #d9ff93; }
+.button:hover { background: var(--site-accent-hover); }
 
 .platform {
   display: grid;

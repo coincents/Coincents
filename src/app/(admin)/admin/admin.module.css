@@ -6,8 +6,8 @@
   overflow-x: hidden;
   overflow-y: auto;
   box-sizing: border-box;
-  background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
-  color: #ffffff;
+  background: var(--site-glow);
+  color: var(--foreground);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -21,8 +21,8 @@
 }
 
 .loginCard {
-  background: rgba(26, 26, 46, 0.95);
-  border: 1px solid #333333;
+  background: rgba(21, 30, 22, 0.95);
+  border: 1px solid var(--site-line);
   border-radius: 16px;
   padding: 3rem;
   width: 100%;
@@ -40,14 +40,14 @@
   font-size: 2rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--site-accent) 0%, #87b657 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .loginHeader p {
-  color: #cccccc;
+  color: var(--site-muted);
   font-size: 1rem;
 }
 
@@ -66,31 +66,31 @@
 .inputGroup label {
   font-size: 0.9rem;
   font-weight: 500;
-  color: #cccccc;
+  color: var(--site-muted);
 }
 
 .passwordInput {
   padding: 0.75rem;
-  background: #2a2a2a;
-  border: 1px solid #333333;
+  background: var(--site-raised);
+  border: 1px solid var(--site-line);
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--foreground);
   font-size: 1rem;
   transition: all 0.2s ease;
 }
 
 .passwordInput:focus {
   outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+  border-color: var(--site-accent);
+  box-shadow: 0 0 0 2px rgba(198, 246, 107, 0.2);
 }
 
 .loginButton {
   padding: 0.75rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--site-accent) 0%, #87b657 100%);
   border: none;
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--background);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -99,7 +99,7 @@
 
 .loginButton:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 10px 30px rgba(198, 246, 107, 0.3);
 }
 
 /* Admin Dashboard */
@@ -110,8 +110,8 @@
   flex-wrap: wrap;
   gap: 1rem;
   padding: 2rem;
-  border-bottom: 1px solid #333333;
-  background: rgba(26, 26, 46, 0.95);
+  border-bottom: 1px solid var(--site-line);
+  background: rgba(21, 30, 22, 0.95);
   min-width: 0;
 }
 
@@ -124,7 +124,7 @@
   font-size: 2rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--site-accent) 0%, #87b657 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -133,7 +133,7 @@
 }
 
 .headerLeft p {
-  color: #cccccc;
+  color: var(--site-muted);
   font-size: 1rem;
   word-wrap: break-word;
   overflow-wrap: break-word;
@@ -154,7 +154,7 @@
   padding: 0.75rem 1.5rem;
   border: none;
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--foreground);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -209,14 +209,14 @@
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1.5rem;
   padding: 2rem;
-  background: rgba(26, 26, 46, 0.95);
-  border-bottom: 1px solid #333333;
+  background: rgba(21, 30, 22, 0.95);
+  border-bottom: 1px solid var(--site-line);
   min-width: 0;
 }
 
 .statCard {
-  background: rgba(42, 42, 42, 0.8);
-  border: 1px solid #333333;
+  background: rgba(32, 44, 33, 0.8);
+  border: 1px solid var(--site-line);
   border-radius: 12px;
   padding: 1.5rem;
   text-align: center;
@@ -228,13 +228,13 @@
 .statCard:hover {
   transform: translateY(-4px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  border-color: #667eea;
+  border-color: var(--site-accent);
 }
 
 .statValue {
   font-size: 2rem;
   font-weight: 700;
-  color: #667eea;
+  color: var(--site-accent);
   margin-bottom: 0.5rem;
   word-break: break-all;
   overflow-wrap: break-word;
@@ -243,7 +243,7 @@
 
 .statLabel {
   font-size: 0.9rem;
-  color: #cccccc;
+  color: var(--site-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   word-wrap: break-word;
@@ -255,8 +255,8 @@
   display: flex;
   gap: 1rem;
   padding: 1rem 2rem;
-  background: rgba(26, 26, 46, 0.95);
-  border-bottom: 1px solid #333333;
+  background: rgba(21, 30, 22, 0.95);
+  border-bottom: 1px solid var(--site-line);
   flex-wrap: wrap;
   min-width: 0;
 }
@@ -264,9 +264,9 @@
 .tab {
   padding: 0.75rem 1.5rem;
   background: transparent;
-  border: 1px solid #333333;
+  border: 1px solid var(--site-line);
   border-radius: 8px;
-  color: #cccccc;
+  color: var(--site-muted);
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
@@ -274,14 +274,14 @@
 }
 
 .tab:hover {
-  background: rgba(102, 126, 234, 0.1);
-  border-color: #667eea;
+  background: rgba(198, 246, 107, 0.1);
+  border-color: var(--site-accent);
 }
 
 .activeTab {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-color: #667eea;
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--site-accent) 0%, #87b657 100%);
+  border-color: var(--site-accent);
+  color: var(--background);
 }
 
 /* Content Area */
@@ -301,7 +301,7 @@
 }
 
 .sectionHeader p {
-  color: #cccccc;
+  color: var(--site-muted);
   font-size: 1rem;
 }
 
@@ -309,8 +309,8 @@
 .adminNotesSection {
   margin-bottom: 2rem;
   padding: 1.5rem;
-  background: rgba(42, 42, 42, 0.8);
-  border: 1px solid #333333;
+  background: rgba(32, 44, 33, 0.8);
+  border: 1px solid var(--site-line);
   border-radius: 12px;
 }
 
@@ -318,17 +318,17 @@
   display: block;
   font-size: 0.9rem;
   font-weight: 500;
-  color: #cccccc;
+  color: var(--site-muted);
   margin-bottom: 0.5rem;
 }
 
 .adminNotesInput {
   width: 100%;
   padding: 0.75rem;
-  background: #2a2a2a;
-  border: 1px solid #333333;
+  background: var(--site-raised);
+  border: 1px solid var(--site-line);
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--foreground);
   font-size: 1rem;
   font-family: inherit;
   resize: vertical;
@@ -337,14 +337,14 @@
 
 .adminNotesInput:focus {
   outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+  border-color: var(--site-accent);
+  box-shadow: 0 0 0 2px rgba(198, 246, 107, 0.2);
 }
 
 /* Table Styles */
 .tableContainer {
-  background: rgba(26, 26, 46, 0.95);
-  border: 1px solid #333333;
+  background: rgba(21, 30, 22, 0.95);
+  border: 1px solid var(--site-line);
   border-radius: 12px;
   overflow-x: auto;
   overflow-y: hidden;
@@ -364,28 +364,28 @@
 .usersTable th,
 .depositsTable th,
 .withdrawalsTable th {
-  background: #1a1a2e;
+  background: var(--site-panel);
   padding: 1rem;
   text-align: left;
   font-weight: 600;
-  color: #ffffff;
-  border-bottom: 1px solid #333333;
+  color: var(--foreground);
+  border-bottom: 1px solid var(--site-line);
 }
 
 .usersTable td,
 .depositsTable td,
 .withdrawalsTable td {
   padding: 1rem;
-  border-bottom: 1px solid #333333;
-  color: #cccccc;
+  border-bottom: 1px solid var(--site-line);
+  color: var(--site-muted);
 }
 
 .tableRow:hover {
-  background: rgba(102, 126, 234, 0.05);
+  background: rgba(198, 246, 107, 0.05);
 }
 
 .tableRow {
-  box-shadow: inset 0 -1px 0 #333333;
+  box-shadow: inset 0 -1px 0 var(--site-line);
 }
 
 .tableRow td {
@@ -394,7 +394,7 @@
 
 .userId {
   font-weight: 600;
-  color: #667eea;
+  color: var(--site-accent);
 }
 
 .walletAddress {
@@ -427,7 +427,7 @@
 .currentBalance {
   font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
   font-weight: 600;
-  color: #3b82f6;
+  color: var(--site-accent);
 }
 
 .date {
@@ -465,9 +465,9 @@
 .countdownBadge {
   padding: 0.2rem 0.6rem;
   border-radius: 12px;
-  background: rgba(102, 126, 234, 0.2);
-  color: #a5b4fc;
-  border: 1px solid rgba(102, 126, 234, 0.4);
+  background: rgba(198, 246, 107, 0.2);
+  color: var(--site-accent);
+  border: 1px solid rgba(198, 246, 107, 0.4);
 }
 
 .expiredBadge {
@@ -539,7 +539,7 @@
 
 .viewButton {
   background: #6c757d;
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 .viewButton:hover {
@@ -548,7 +548,7 @@
 
 .approveButton {
   background: #28a745;
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 .approveButton:hover {
@@ -562,7 +562,7 @@
 
 .rejectButton {
   background: #dc3545;
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 .rejectButton:hover {
@@ -583,12 +583,12 @@
   cursor: pointer;
   transition: all 0.2s ease;
   background: #f59e0b;
-  color: #0f0f23;
+  color: var(--background);
 }
 
 .editButton:hover {
   background: #d97706;
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 /* Responsive Design */
@@ -721,7 +721,7 @@
     display: block;
     width: 100%;
     box-sizing: border-box;
-    border: 1px solid #333333;
+    border: 1px solid var(--site-line);
     border-radius: 12px;
     margin: 0.75rem 0;
     background: rgba(15, 15, 35, 0.6);
@@ -814,7 +814,7 @@
 .emptyState {
   text-align: center;
   padding: 3rem 2rem;
-  color: #888;
+  color: var(--site-muted);
 }
 
 .emptyIcon {
@@ -847,7 +847,7 @@
 }
 
 .settingsCard {
-  background: rgba(26, 26, 46, 0.6);
+  background: rgba(21, 30, 22, 0.6);
   border: 1px solid #333;
   border-radius: 12px;
   padding: 2rem;
@@ -856,11 +856,11 @@
 .settingsCard h3 {
   font-size: 1.5rem;
   margin: 0 0 1rem 0;
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 .settingsDescription {
-  color: #cccccc;
+  color: var(--site-muted);
   margin-bottom: 2rem;
   line-height: 1.6;
 }
@@ -888,12 +888,12 @@
 .addressHeader h4 {
   margin: 0;
   font-size: 1.2rem;
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 .networkBadge {
-  background: rgba(102, 126, 234, 0.2);
-  color: #667eea;
+  background: rgba(198, 246, 107, 0.2);
+  color: var(--site-accent);
   padding: 0.25rem 0.75rem;
   border-radius: 12px;
   font-size: 0.85rem;
@@ -911,7 +911,7 @@
 .inputGroup label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #cccccc;
+  color: var(--site-muted);
   font-size: 0.9rem;
   font-weight: 500;
 }
@@ -924,7 +924,7 @@
   background: rgba(15, 15, 35, 0.8);
   border: 1px solid #555;
   border-radius: 6px;
-  color: #ffffff;
+  color: var(--foreground);
   font-size: 0.9rem;
   transition: all 0.2s ease;
 }
@@ -938,16 +938,16 @@
 }
 
 .networkSelect option {
-  background: #1a1a2e;
-  color: #ffffff;
+  background: var(--site-panel);
+  color: var(--foreground);
 }
 
 .addressInput:focus,
 .networkInput:focus,
 .networkSelect:focus {
   outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  border-color: var(--site-accent);
+  box-shadow: 0 0 0 3px rgba(198, 246, 107, 0.1);
 }
 
 .addressInput::placeholder,
@@ -958,20 +958,20 @@
 .saveButton {
   margin-top: 1rem;
   padding: 0.875rem 2rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--site-accent) 0%, #87b657 100%);
+  color: var(--background);
   border: none;
   border-radius: 8px;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 12px rgba(198, 246, 107, 0.3);
 }
 
 .saveButton:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 6px 20px rgba(198, 246, 107, 0.4);
 }
 
 .saveButton:disabled {
@@ -1004,13 +1004,13 @@
 }
 
 .tradesTable th {
-  background: #1a1a2e;
+  background: var(--site-panel);
   font-weight: 600;
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 .tradesTable td {
-  color: #cccccc;
+  color: var(--site-muted);
 }
 
 /* Filter Bar */
@@ -1023,10 +1023,10 @@
 
 .filterButton {
   padding: 0.5rem 1rem;
-  background: rgba(42, 42, 42, 0.8);
-  border: 1px solid #333333;
+  background: rgba(32, 44, 33, 0.8);
+  border: 1px solid var(--site-line);
   border-radius: 8px;
-  color: #cccccc;
+  color: var(--site-muted);
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
@@ -1034,14 +1034,14 @@
 }
 
 .filterButton:hover {
-  background: rgba(102, 126, 234, 0.1);
-  border-color: #667eea;
+  background: rgba(198, 246, 107, 0.1);
+  border-color: var(--site-accent);
 }
 
 .activeFilter {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-color: #667eea;
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--site-accent) 0%, #87b657 100%);
+  border-color: var(--site-accent);
+  color: var(--background);
 }
 
 /* Direction Badges */
@@ -1107,7 +1107,7 @@
 
 .price {
   font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
-  color: #8b5cf6;
+  color: var(--site-accent);
 }
 
 .duration {
@@ -1148,7 +1148,7 @@
 .modalTitle {
   margin: 0 0 0.5rem 0;
   font-size: 1.5rem;
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 .modalSubtitle {
@@ -1185,10 +1185,10 @@
 }
 
 .modeToggleActive {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-color: #667eea;
-  color: #ffffff;
-  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.35);
+  background: linear-gradient(135deg, var(--site-accent) 0%, #87b657 100%);
+  border-color: var(--site-accent);
+  color: var(--background);
+  box-shadow: 0 10px 30px rgba(198, 246, 107, 0.35);
 }
 
 .balanceInput {
@@ -1197,15 +1197,15 @@
   border-radius: 10px;
   border: 1px solid #30324a;
   background: rgba(20, 22, 45, 0.9);
-  color: #ffffff;
+  color: var(--foreground);
   font-size: 1rem;
   font-family: "SF Mono", "Monaco", "Inconsolata", "Roboto Mono", monospace;
 }
 
 .balanceInput:focus {
   outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+  border-color: var(--site-accent);
+  box-shadow: 0 0 0 2px rgba(198, 246, 107, 0.2);
 }
 
 .errorText {
@@ -1241,9 +1241,9 @@
 }
 
 .modalPrimaryButton {
-  background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
-  color: #051937;
-  box-shadow: 0 12px 35px rgba(56, 189, 248, 0.35);
+  background: linear-gradient(135deg, var(--site-accent-hover) 0%, var(--site-accent) 100%);
+  color: var(--background);
+  box-shadow: 0 12px 35px rgba(198, 246, 107, 0.35);
 }
 
 .modalPrimaryButton:hover:not(:disabled) {

@@ -188,7 +188,7 @@ export default function TradePage({ params = {} }) {
         id: "candles",
         type: "candlestick",
         height: 400,
-        background: "#1a1a1a",
+        background: "#151e16",
         animations: { enabled: false },
         toolbar: { show: true },
         events: {
@@ -216,13 +216,13 @@ export default function TradePage({ params = {} }) {
       title: {
         text: `${symbol}/USDT`,
         align: "left",
-        style: { color: "#fff", fontSize: "18px" },
+        style: { color: "#f3f5ee", fontSize: "18px" },
       },
       xaxis: {
         type: "datetime",
         labels: {
           style: {
-            colors: "#888",
+            colors: "#b4bfb1",
           },
         },
       },
@@ -231,19 +231,19 @@ export default function TradePage({ params = {} }) {
         decimalsInFloat: 2,
         labels: {
           style: {
-            colors: "#888",
+            colors: "#b4bfb1",
           },
         },
       },
       grid: {
-        borderColor: "#333",
+        borderColor: "#405340",
       },
       theme: {
         mode: "dark",
       },
       plotOptions: {
         candlestick: {
-          colors: { upward: "#16a34a", downward: "#dc2626" },
+          colors: { upward: "#a6df67", downward: "#e67b70" },
         },
       },
       tooltip: {

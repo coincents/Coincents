@@ -1,8 +1,8 @@
 /* Settings Page Styles */
 .container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
-  color: #ffffff;
+  background: var(--site-glow);
+  color: var(--foreground);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -29,7 +29,7 @@
 .logo {
   font-size: 1.5rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--site-accent) 0%, #87b657 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -42,7 +42,7 @@
 
 .navLink, .navActive {
   text-decoration: none;
-  color: #ffffff;
+  color: var(--foreground);
   padding: 0.5rem 1rem;
   border-radius: 8px;
   transition: all 0.3s ease;
@@ -51,12 +51,12 @@
 
 .navLink:hover {
   background: rgba(255, 255, 255, 0.1);
-  color: #667eea;
+  color: var(--site-accent);
 }
 
 .navActive {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--site-accent) 0%, #87b657 100%);
+  color: var(--background);
 }
 
 .navRight {
@@ -96,8 +96,8 @@
 }
 
 .connectButton {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--site-accent) 0%, #87b657 100%);
+  color: var(--background);
   border: none;
   padding: 0.75rem 1.5rem;
   border-radius: 8px;
@@ -108,7 +108,7 @@
 
 .connectButton:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 8px 25px rgba(198, 246, 107, 0.3);
 }
 
 .connectButton:disabled {
@@ -135,7 +135,7 @@
   margin: 0 0 2rem 2rem;
   font-size: 1.5rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 .settingsNav {
@@ -146,7 +146,7 @@
 .settingsTab {
   background: none;
   border: none;
-  color: #a0a0a0;
+  color: var(--site-muted);
   padding: 1rem 2rem;
   text-align: left;
   cursor: pointer;
@@ -158,13 +158,13 @@
 
 .settingsTab:hover {
   background: rgba(255, 255, 255, 0.05);
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 .settingsTab.active {
-  background: rgba(102, 126, 234, 0.1);
-  color: #667eea;
-  border-left-color: #667eea;
+  background: rgba(198, 246, 107, 0.1);
+  color: var(--site-accent);
+  border-left-color: var(--site-accent);
 }
 
 /* Settings Content */
@@ -187,7 +187,7 @@
   margin: 0 0 1.5rem 0;
   font-size: 1.25rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 .settingsForm {
@@ -204,7 +204,7 @@
 
 .formGroup label {
   font-weight: 500;
-  color: #a0a0a0;
+  color: var(--site-muted);
   font-size: 0.875rem;
 }
 
@@ -214,7 +214,7 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 8px;
   padding: 0.75rem;
-  color: #ffffff;
+  color: var(--foreground);
   font-size: 1rem;
   transition: all 0.3s ease;
 }
@@ -222,17 +222,17 @@
 .formInput:focus,
 .formSelect:focus {
   outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  border-color: var(--site-accent);
+  box-shadow: 0 0 0 3px rgba(198, 246, 107, 0.1);
 }
 
 .formInput::placeholder {
-  color: #a0a0a0;
+  color: var(--site-muted);
 }
 
 .formSelect option {
-  background: #1a1a2e;
-  color: #ffffff;
+  background: var(--site-panel);
+  color: var(--foreground);
 }
 
 .checkboxLabel {
@@ -241,14 +241,14 @@
   gap: 0.75rem;
   cursor: pointer;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--foreground);
   font-size: 0.875rem;
 }
 
 .checkbox {
   width: 18px;
   height: 18px;
-  accent-color: #667eea;
+  accent-color: var(--site-accent);
   cursor: pointer;
 }
 
@@ -263,7 +263,7 @@
 
 .saveButton {
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  color: #ffffff;
+  color: var(--foreground);
   border: none;
   padding: 0.75rem 1.5rem;
   border-radius: 8px;
@@ -279,9 +279,9 @@
 }
 
 .exportButton {
-  background: rgba(102, 126, 234, 0.2);
-  color: #667eea;
-  border: 1px solid rgba(102, 126, 234, 0.3);
+  background: rgba(198, 246, 107, 0.2);
+  color: var(--site-accent);
+  border: 1px solid rgba(198, 246, 107, 0.3);
   padding: 0.75rem 1.5rem;
   border-radius: 8px;
   cursor: pointer;
@@ -291,8 +291,8 @@
 }
 
 .exportButton:hover {
-  background: rgba(102, 126, 234, 0.3);
-  border-color: #667eea;
+  background: rgba(198, 246, 107, 0.3);
+  border-color: var(--site-accent);
   transform: translateY(-2px);
 }
 
@@ -347,7 +347,7 @@
 
   .settingsTab.active {
     border-left-color: transparent;
-    border-bottom-color: #667eea;
+    border-bottom-color: var(--site-accent);
   }
 
   .settingsContent {
@@ -392,7 +392,7 @@
   }
 
   .settingsTab.active {
-    border-left-color: #667eea;
+    border-left-color: var(--site-accent);
     border-bottom-color: transparent;
   }
 }

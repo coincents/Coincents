@@ -1,12 +1,12 @@
 .page {
-  --ink: #172243;
-  --muted: #53617d;
+  --ink: var(--foreground);
+  --muted: var(--site-muted);
   min-height: 100svh;
   padding: clamp(22px, 4vw, 56px) max(16px, calc((100% - 1120px) / 2));
-  background: #eef2fa;
+  background: var(--site-glow);
   color: var(--ink);
   font-family: var(--font-geist-sans), Arial, sans-serif;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 .profile, .assetsHeader, .controls, .actions, .asset {
@@ -18,30 +18,31 @@
 .profile, .assetsHeader { justify-content: space-between; margin-bottom: 18px; }
 .profile p, .assetsHeader p { color: var(--muted); font-size: .875rem; }
 .profile h1 { margin-top: 4px; font-size: clamp(1.55rem, 3vw, 2.1rem); letter-spacing: -.045em; overflow-wrap: anywhere; }
-.identity { border: 1px solid #cad6ea; background: #f9fbff; border-radius: 999px; color: #355388; padding: 8px 12px; font-size: .75rem; white-space: nowrap; }
+.identity { border: 1px solid var(--site-line); background: var(--site-panel); border-radius: 999px; color: var(--site-accent); padding: 8px 12px; font-size: .75rem; white-space: nowrap; }
 
 .balanceCard {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 28px;
   padding: clamp(22px, 4vw, 42px);
-  color: white;
+  color: var(--ink);
+  border: 1px solid var(--site-line);
   border-radius: 24px;
-  background: radial-gradient(ellipse at 95% 5%, #7290fc 0, transparent 46%), linear-gradient(115deg, #263bb0, #3159d9 70%, #3b64e0);
-  box-shadow: 0 18px 35px #2a4aab25;
+  background: radial-gradient(ellipse at 92% 8%, #507139 0, transparent 62%), linear-gradient(115deg, #19281b, #263c23);
+  box-shadow: 0 18px 35px #0005;
 }
 
 .balanceContent { min-width: 0; }
 .currency { display: flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 650; }
-.currency span { display: grid; place-items: center; border-radius: 50%; width: 27px; height: 27px; background: #f3f6ff; color: #253db0; }
-.balanceContent h2 { margin-top: 18px; color: #e2e9ff; font-size: .95rem; font-weight: 500; }
-.balanceValue { margin-top: 4px; font-size: clamp(2.15rem, 6vw, 4rem); font-weight: 680; letter-spacing: -.06em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.updated { margin-top: 8px; font-size: .78rem; color: #e2e9ff; }
+.currency span { display: grid; place-items: center; border-radius: 50%; width: 27px; height: 27px; background: var(--site-accent); color: var(--background); }
+.balanceContent h2 { margin-top: 18px; color: #c5d1c2; font-size: .95rem; font-weight: 500; }
+.balanceValue { margin-top: 4px; color: var(--site-accent); font-size: clamp(2.15rem, 6vw, 4rem); font-weight: 680; letter-spacing: -.06em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.updated { margin-top: 8px; font-size: .78rem; color: #c5d1c2; }
 .actions { flex-wrap: wrap; }
 
-.actions button, .controls button, .trade {
+.actions button, .controls button {
   cursor: pointer;
   font: inherit;
   font-weight: 650;
@@ -49,34 +50,34 @@
   padding: 9px 13px;
 }
 
-.actions button { min-height: 40px; border: 1px solid #fff9; background: white; color: #233eaa; }
+.actions button { min-height: 40px; border: 1px solid transparent; background: var(--site-accent); color: var(--background); }
+.actions button:hover { background: var(--site-accent-hover); }
 .actions button span { margin-right: 4px; }
 
 .assets { margin-top: clamp(28px, 5vw, 52px); }
 .assetsHeader h2 { margin-bottom: 4px; letter-spacing: -.035em; }
-.controls input, .controls button { border: 1px solid #cad6ea; background: #f9fbff; color: var(--ink); }
+.controls input, .controls button { border: 1px solid var(--site-line); background: var(--site-panel); color: var(--ink); }
 .controls input { width: min(180px, 100%); min-width: 0; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: .875rem; }
 .controls button { font-size: .85rem; }
 
-.tablePanel { background: #121c33; color: #f1f5ff; border-radius: 18px; overflow: hidden; }
 .table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
-.table th, .table td { text-align: right; padding: 9px clamp(6px, 1.5vw, 18px); border-bottom: 1px solid #283650; white-space: nowrap; }
-.table thead th { padding-block: 14px; font-size: .75rem; color: #b4c3e0; font-weight: 550; background: #192640; }
+.table th, .table td { text-align: right; padding: 9px clamp(6px, 1.5vw, 18px); white-space: nowrap; }
+.table thead th { padding-block: 14px; font-size: .75rem; color: var(--site-muted); font-weight: 550; }
 .table th:first-child { text-align: left; }
-.table tr:last-child > * { border-bottom-color: transparent; }
-.table thead tr:last-child > * { border-bottom-color: #283650; }
-.table tbody tr:hover { background: #1a2944; }
+.table tbody tr { position: relative; }
+.table tbody tr:hover, .table tbody tr:focus-within { background: #202c2180; }
 
 .asset { text-align: left; }
+.asset::after { position: absolute; inset: 0; content: ""; }
+.page .asset:focus-visible { outline: none; }
+.asset:focus-visible::after { outline: 2px solid var(--site-accent); outline-offset: -2px; border-radius: 8px; }
 .asset img { flex: none; border-radius: 50%; }
 .asset strong { display: block; font-weight: 650; }
-.asset span { display: block; color: #b4c3e0; font-size: .72rem; }
+.asset span { display: block; color: var(--site-muted); font-size: .72rem; }
 .trend svg { display: block; width: 76px; height: 26px; margin-left: auto; }
-.up { color: #75e3b3; }
-.down { color: #ff9aaa; }
-.trade { border: 1px solid #415887; background: #25385e; color: #e7efff; font-size: .75rem; }
-.trade:hover { background: #364f82; }
-.empty { padding: 24px 18px; color: #c2cce2; }
+.up { color: #a6df67; }
+.down { color: #ff9a8e; }
+.empty { padding: 24px 18px; color: var(--site-muted); }
 
 .shortcuts {
   display: flex;
@@ -84,9 +85,9 @@
   gap: clamp(12px, 6vw, 52px);
   margin-top: 22px;
   padding: 10px;
-  border: 1px solid #cad6ea;
+  border: 1px solid var(--site-line);
   border-radius: 16px;
-  background: #f9fbff;
+  background: var(--site-panel);
 }
 
 .shortcuts a, .shortcuts button {
@@ -96,14 +97,16 @@
   height: 48px;
   border: 0;
   border-radius: 11px;
-  background: #e8eeff;
-  color: #24458b;
+  background: #263527;
+  color: var(--site-accent);
   cursor: pointer;
 }
 
-.shortcuts :is(a, button):hover { background: #d8e3ff; }
+.shortcuts :is(a, button):hover { background: #324633; }
 .shortcuts button:disabled { cursor: default; opacity: .5; }
 .shortcuts svg { width: 23px; height: 23px; }
+
+.page :is(a, button, input):focus-visible { outline: 2px solid var(--site-accent); outline-offset: 2px; }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -120,6 +123,4 @@
   .asset strong { white-space: normal; overflow-wrap: anywhere; }
   .table { font-size: .75rem; }
   .table thead th { font-size: .67rem; }
-  .trade { padding-inline: 6px; }
-  .trade span { display: none; }
 }

@@ -2,11 +2,16 @@
 
 import "@rainbow-me/rainbowkit/styles.css";
 import { useEffect, useState } from "react";
-import { RainbowKitProvider, lightTheme } from "@rainbow-me/rainbowkit";
+import { RainbowKitProvider, darkTheme } from "@rainbow-me/rainbowkit";
 import { WagmiProvider } from "wagmi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { rainbowKitConfig } from "@/lib/wagmi-config";
 import { UserProvider } from "@/contexts/UserContext";
+
+const walletTheme = darkTheme({
+  accentColor: "#c6f66b",
+  accentColorForeground: "#101410",
+});
 
 export default function WalletProviders({ children }) {
   const [isMounted, setIsMounted] = useState(false);
@@ -23,7 +28,7 @@ export default function WalletProviders({ children }) {
   return (
     <WagmiProvider config={rainbowKitConfig}>
       <QueryClientProvider client={queryClient}>
-        <RainbowKitProvider theme={lightTheme()}>
+        <RainbowKitProvider theme={walletTheme}>
           <UserProvider>{children}</UserProvider>
         </RainbowKitProvider>
       </QueryClientProvider>

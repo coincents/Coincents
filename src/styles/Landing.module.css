@@ -14,8 +14,8 @@
 }
 
 .modal {
-  background: #1a1a1a;
-  border: 1px solid #333333;
+  background: #151e16;
+  border: 1px solid #354035;
   border-radius: 12px;
   padding: 0;
   max-width: 500px;
@@ -42,20 +42,20 @@
   justify-content: space-between;
   align-items: center;
   padding: 1.5rem;
-  border-bottom: 1px solid #333333;
+  border-bottom: 1px solid #354035;
 }
 
 .modalHeader h3 {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 600;
-  color: #ffffff;
+  color: #f3f5ee;
 }
 
 .modalClose {
   background: none;
   border: none;
-  color: #888888;
+  color: #b4bfb1;
   font-size: 1.5rem;
   cursor: pointer;
   padding: 0.25rem;
@@ -69,8 +69,8 @@
 }
 
 .modalClose:hover:not(:disabled) {
-  background: #333333;
-  color: #ffffff;
+  background: #354035;
+  color: #f3f5ee;
 }
 
 .modalClose:disabled {
@@ -91,16 +91,16 @@
   margin-bottom: 0.5rem;
   font-size: 0.9rem;
   font-weight: 500;
-  color: #cccccc;
+  color: #b4bfb1;
 }
 
 .modalInput {
   width: 100%;
   padding: 0.75rem;
-  background: #2a2a2a;
-  border: 1px solid #444444;
+  background: #202c21;
+  border: 1px solid #405340;
   border-radius: 8px;
-  color: #ffffff;
+  color: #f3f5ee;
   font-size: 1rem;
   transition: border-color 0.2s ease;
   box-sizing: border-box;
@@ -108,12 +108,12 @@
 
 .modalInput:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  border-color: #c6f66b;
+  box-shadow: 0 0 0 2px rgba(198, 246, 107, 0.2);
 }
 
 .modalInput:disabled {
-  background: #1a1a1a;
+  background: #151e16;
   color: #666666;
   cursor: not-allowed;
 }
@@ -121,10 +121,10 @@
 .modalSelect {
   width: 100%;
   padding: 0.75rem;
-  background: #2a2a2a;
-  border: 1px solid #444444;
+  background: #202c21;
+  border: 1px solid #405340;
   border-radius: 8px;
-  color: #ffffff;
+  color: #f3f5ee;
   font-size: 1rem;
   transition: border-color 0.2s ease;
   cursor: pointer;
@@ -133,19 +133,19 @@
 
 .modalSelect:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  border-color: #c6f66b;
+  box-shadow: 0 0 0 2px rgba(198, 246, 107, 0.2);
 }
 
 .modalSelect:disabled {
-  background: #1a1a1a;
+  background: #151e16;
   color: #666666;
   cursor: not-allowed;
 }
 
 .modalInfo {
-  background: #2a2a2a;
-  border: 1px solid #444444;
+  background: #202c21;
+  border: 1px solid #405340;
   border-radius: 8px;
   padding: 1rem;
   margin-bottom: 1rem;
@@ -154,11 +154,11 @@
 .modalInfo p {
   margin: 0.25rem 0;
   font-size: 0.85rem;
-  color: #cccccc;
+  color: #b4bfb1;
 }
 
 .modalInfo p:first-child {
-  color: #3b82f6;
+  color: #c6f66b;
   font-weight: 600;
 }
 
@@ -166,14 +166,14 @@
   display: flex;
   gap: 1rem;
   padding: 1.5rem;
-  border-top: 1px solid #333333;
+  border-top: 1px solid #354035;
   justify-content: flex-end;
 }
 
 .modalButtonSecondary {
-  background: #444444;
+  background: #405340;
   border: none;
-  color: #ffffff;
+  color: #f3f5ee;
   padding: 0.75rem 1.5rem;
   font-size: 0.9rem;
   font-weight: 500;
@@ -183,7 +183,7 @@
 }
 
 .modalButtonSecondary:hover:not(:disabled) {
-  background: #555555;
+  background: #4a604b;
 }
 
 .modalButtonSecondary:disabled {
@@ -192,9 +192,9 @@
 }
 
 .modalButtonPrimary {
-  background: #3b82f6;
+  background: #c6f66b;
   border: none;
-  color: #ffffff;
+  color: #101410;
   padding: 0.75rem 1.5rem;
   font-size: 0.9rem;
   font-weight: 500;
@@ -204,11 +204,12 @@
 }
 
 .modalButtonPrimary:hover:not(:disabled) {
-  background: #2563eb;
+  background: #d9ff93;
 }
 
 .modalButtonPrimary:disabled {
-  background: #6b7280;
+  background: #354035;
+  color: #b4bfb1;
   cursor: not-allowed;
 }
 
@@ -1587,8 +1588,8 @@
 .receivingAddress {
   margin-top: 1.5rem;
   padding: 1rem;
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: rgba(198, 246, 107, 0.1);
+  border: 1px solid rgba(198, 246, 107, 0.3);
   border-radius: 8px;
 }
 
@@ -1597,7 +1598,7 @@
   margin-bottom: 0.5rem;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #3b82f6;
+  color: var(--site-accent);
 }
 
 .addressDisplay {
@@ -1609,19 +1610,19 @@
 
 .addressDisplay code {
   flex: 1;
-  background: #2a2a2a;
+  background: var(--site-raised);
   padding: 0.75rem;
   border-radius: 6px;
   font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
   font-size: 0.85rem;
-  color: #ffffff;
+  color: var(--foreground);
   word-break: break-all;
-  border: 1px solid #444444;
+  border: 1px solid var(--site-line);
 }
 
 .copyButton {
-  background: #3b82f6;
-  color: white;
+  background: var(--site-accent);
+  color: var(--background);
   border: none;
   padding: 0.5rem;
   border-radius: 6px;
@@ -1637,7 +1638,7 @@
 }
 
 .copyButton:hover {
-  background: #2563eb;
+  background: var(--site-accent-hover);
 }
 
 .addressNote {

@@ -4,8 +4,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 1rem 2rem;
-  background: #111111;
-  border-bottom: 1px solid #222222;
+  background: var(--background);
+  border-bottom: 1px solid #354035;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -20,7 +20,7 @@
 .logo {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #3b82f6;
+  color: var(--site-accent);
 }
 
 .nav {
@@ -29,7 +29,7 @@
 }
 
 .navLink {
-  color: #888888;
+  color: var(--site-muted);
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 500;
@@ -38,7 +38,7 @@
 }
 
 .navLink:hover {
-  color: #ffffff;
+  color: var(--foreground);
 }
 
 .navRight {
@@ -48,13 +48,13 @@
 }
 
 .userId {
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: rgba(198, 246, 107, 0.1);
+  border: 1px solid rgba(198, 246, 107, 0.3);
   border-radius: 8px;
   padding: 0.5rem 1rem;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #3b82f6;
+  color: var(--site-accent);
   font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
 }
 
@@ -75,7 +75,7 @@
 }
 
 .noWallet {
-  color: #888888;
+  color: var(--site-muted);
   font-size: 0.9rem;
   font-style: italic;
 }
