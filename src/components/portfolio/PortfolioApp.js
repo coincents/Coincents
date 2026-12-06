@@ -794,8 +794,6 @@ export default function PortfolioApp() {
   // Display auth error - combine local and SIWE errors
   const displayError = authError || siweError;
   const displayId = ethers.id(rkAddress.toLowerCase()).slice(2, 10).toUpperCase();
-  const profileName = backendUser?.username || authUser?.username ||
-    backendUser?.name || authUser?.name || "Your portfolio";
   const portfolioValue = [backendUser?.balance, authUser?.balance, usdBalances.total]
     .find(Number.isFinite) ?? 0;
 
@@ -816,7 +814,7 @@ export default function PortfolioApp() {
       <header className={dashboard.profile}>
         <div>
           <p>Welcome back</p>
-          <h1>{profileName}</h1>
+          <h1>Your portfolio</h1>
         </div>
         <span className={dashboard.identity}>ID {displayId}</span>
       </header>
