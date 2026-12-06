@@ -21,3 +21,8 @@
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation-duration: 2s; }
 }
+
+.shell {
+  min-height: 100svh;
+  padding-bottom: calc(57px + env(safe-area-inset-bottom));
+}

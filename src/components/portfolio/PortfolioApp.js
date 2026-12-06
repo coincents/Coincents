@@ -1190,7 +1190,7 @@ export default function PortfolioApp() {
           </p>
         )}
       </section>
-      <nav className={dashboard.shortcuts} aria-label="Portfolio shortcuts">
+      <div className={dashboard.shortcuts}>
         <button
           type="button"
           aria-label="Withdraw"
@@ -1200,13 +1200,7 @@ export default function PortfolioApp() {
         >
           <ShortcutIcon path="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
         </button>
-        <a href="/market" aria-label="Market analysis" title="Market analysis">
-          <ShortcutIcon path="M3 4v16h18M7 15l4-4 4 2 5-6m-4 0h4v4" />
-        </a>
-        <a href="/ai-trading" aria-label="AI trading" title="AI trading">
-          <ShortcutIcon path="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z" />
-        </a>
-      </nav>
+      </div>
     </main>
   );
 }

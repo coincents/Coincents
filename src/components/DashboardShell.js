@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { useAccount } from "wagmi";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import Navigation from "@/components/Navigation";
-
+import Navigation, { DashboardHeader } from "@/components/Navigation";
 import DashboardLoading from "@/components/DashboardLoading";
+import styles from "./DashboardShell.module.css";
 
 export default function DashboardShell({ children }) {
   const { status, isConnected } = useAccount();
@@ -46,9 +46,10 @@ export default function DashboardShell({ children }) {
   }
 
   return (
-    <div>
-      <Navigation />
+    <div className={styles.shell}>
+      <DashboardHeader />
       {children}
+      <Navigation />
     </div>
   );
 }
