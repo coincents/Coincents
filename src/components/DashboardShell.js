@@ -48,7 +48,7 @@ export default function DashboardShell({ children }) {
   return (
     <div className={styles.shell}>
       <DashboardHeader />
-      {children}
+      <div className={styles.content}>{children}</div>
       <Navigation />
     </div>
   );

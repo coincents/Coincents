@@ -23,6 +23,12 @@
 }
 
 .shell {
+  display: flex;
+  flex-direction: column;
   min-height: 100svh;
-  padding-bottom: calc(57px + env(safe-area-inset-bottom));
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
 }
