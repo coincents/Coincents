@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import Navigation from "@/components/Navigation";
 
+import DashboardLoading from "@/components/DashboardLoading";
+
 export default function DashboardShell({ children }) {
   const { status, isConnected } = useAccount();
   const router = useRouter();
@@ -39,12 +41,8 @@ export default function DashboardShell({ children }) {
   }, [status, hasSession, isChecking, router]);
 
   // Allow access if wallet connected OR has Better Auth session
-  if (isChecking) {
-    return <div>Loading...</div>;
-  }
-
-  if (status !== "connected" && !isConnected && !hasSession) {
-    return null;
+  if (isChecking || (status !== "connected" && !isConnected && !hasSession)) {
+    return <DashboardLoading />;
   }
 
   return (

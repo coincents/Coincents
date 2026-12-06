@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "../../styles/Landing.module.css";
+import dashboard from "./PortfolioDashboard.module.css";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAccount } from "wagmi";
@@ -44,7 +45,7 @@ export default function PortfolioApp() {
 
   const [cryptoData, setCryptoData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const [assetQuery, setAssetQuery] = useState("");
   const [showDepositModal, setShowDepositModal] = useState(false);
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const [showProofModal, setShowProofModal] = useState(false);
@@ -231,12 +232,6 @@ export default function PortfolioApp() {
     handleWalletAuth();
   }, [isConnected, rkAddress, session, authUser, backendUser, siweSignIn, hasAttemptedSIWE, isSessionLoading]);
 
-  // Timers and data loading
-  useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
   // Fetch deposit addresses from API
   useEffect(() => {
     const fetchDepositAddresses = async () => {
@@ -265,8 +260,9 @@ export default function PortfolioApp() {
     const fetchCryptoData = async () => {
       try {
         const response = await fetch(
-          "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&sparkline=false"
+          "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&sparkline=true"
         );
+        if (!response.ok) throw new Error(`Market data returned ${response.status}`);
         const data = await response.json();
         const formatted = data.map((coin) => ({
           id: coin.id,
@@ -274,9 +270,8 @@ export default function PortfolioApp() {
           name: coin.name,
           price: coin.current_price,
           priceChange: coin.price_change_percentage_24h,
-          priceChangeAmount: coin.price_change_24h,
+          sparkline: coin.sparkline_in_7d?.price,
           volume: coin.total_volume,
-          marketCap: coin.market_cap,
           image: coin.image,
         }));
         setCryptoData(formatted);
@@ -448,12 +443,6 @@ export default function PortfolioApp() {
       result += numbers[charCode % numbers.length];
     }
     return result;
-  };
-
-  // Truncate long IDs for mobile display
-  const truncateId = (id) => {
-    if (!id || id.length <= 12) return id;
-    return `${id.slice(0, 6)}...${id.slice(-4)}`;
   };
 
   const handleProofSubmission = async () => {
@@ -779,28 +768,11 @@ export default function PortfolioApp() {
     return `${sign}${change.toFixed(2)}%`;
   };
 
-  const formatPriceChangeAmount = (amount) => {
-    if (!Number.isFinite(amount)) return null;
-    const sign = amount >= 0 ? "+" : "";
-    if (Math.abs(amount) >= 1)
-      return `(${sign}$${Math.abs(amount).toFixed(2)})`;
-    if (Math.abs(amount) >= 0.01)
-      return `(${sign}$${Math.abs(amount).toFixed(4)})`;
-    return `(${sign}$${Math.abs(amount).toFixed(6)})`;
-  };
-
   const getCurrentBalance = () => balances[selectedToken] || "0.0000";
 
-  const gainingCoins = cryptoData.filter(
-    (coin) => Number.isFinite(coin.priceChange) && coin.priceChange > 0
-  ).length;
-  const decliningCoins = cryptoData.filter(
-    (coin) => Number.isFinite(coin.priceChange) && coin.priceChange < 0
-  ).length;
-  const totalVolume = cryptoData.reduce(
-    (sum, coin) =>
-      Number.isFinite(coin.volume) ? (sum ?? 0) + coin.volume : sum,
-    null
+  const query = assetQuery.trim().toLowerCase();
+  const visibleAssets = cryptoData.filter(({ name, symbol }) =>
+    `${name} ${symbol}`.toLowerCase().includes(query)
   );
 
   if (!isConnected || !rkAddress) {
@@ -822,9 +794,14 @@ export default function PortfolioApp() {
 
   // Display auth error - combine local and SIWE errors
   const displayError = authError || siweError;
+  const displayId = ethers.id(rkAddress.toLowerCase()).slice(2, 10).toUpperCase();
+  const profileName = backendUser?.username || authUser?.username ||
+    backendUser?.name || authUser?.name || "Your portfolio";
+  const portfolioValue = [backendUser?.balance, authUser?.balance, usdBalances.total]
+    .find(Number.isFinite) ?? 0;
 
   return (
-    <main className={styles.container}>
+    <main className={dashboard.page}>
       {/* Error Banner for Mobile Connection Issues */}
       {displayError && (
         <div className={styles.errorBanner}>
@@ -837,77 +814,37 @@ export default function PortfolioApp() {
           </button>
         </div>
       )}
-      <section className={styles.walletSection}>
-        <div className={styles.walletCard}>
-          <div className={styles.walletHeader}>
-            <span className={styles.walletStatus} title={userId || ""}>
-              {rkAddress
-                ? userId
-                  ? `User ID: ${truncateId(userId)}`
-                  : "User ID: Loading..."
-                : "No Wallet Connected"}
-            </span>
-            <div className={styles.welcomeText}>
-              Welcome!{" "}
-              {currentTime.toLocaleDateString("en-US", {
-                weekday: "long",
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}{" "}
-              at{" "}
-              {currentTime.toLocaleTimeString("en-US", {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </div>
-          </div>
+      <header className={dashboard.profile}>
+        <div>
+          <p>Welcome back</p>
+          <h1>{profileName}</h1>
+        </div>
+        <span className={dashboard.identity}>ID {displayId}</span>
+      </header>
 
-          <div className={styles.walletBalance}>
-            <div className={styles.balanceHeader}>
-              <div className={styles.balanceLabel}>Portfolio Balance (USD)</div>
-            </div>
-            <div className={styles.balanceDisplay}>
-              <div className={styles.totalUSD}>
-                Total Portfolio Value:{" "}
-                <span className={styles.totalUSDValue}>
-                  $
-                  {typeof backendUser?.balance === "number"
-                    ? backendUser.balance.toFixed(2)
-                    : typeof authUser?.balance === "number"
-                    ? authUser.balance.toFixed(2)
-                    : usdBalances.total?.toFixed(2) || "0.00"}
-                </span>
-              </div>
-              {lastPriceUpdate && (
-                <div className={styles.priceUpdate}>
-                  Last updated: {new Date(lastPriceUpdate).toLocaleTimeString()}
-                </div>
-              )}
-            </div>
-          </div>
+      <section className={dashboard.balanceCard} aria-labelledby="balance-heading">
+        <div className={dashboard.balanceContent}>
+          <div className={dashboard.currency}><span aria-hidden="true">$</span> USD</div>
+          <h2 id="balance-heading">Total portfolio balance</h2>
+          <p className={dashboard.balanceValue}>
+            {portfolioValue.toLocaleString("en-US", { style: "currency", currency: "USD" })}
+          </p>
+          {lastPriceUpdate && (
+            <p className={dashboard.updated}>
+              Prices updated {new Date(lastPriceUpdate).toLocaleTimeString()}
+            </p>
+          )}
+        </div>
 
-          <div className={styles.walletActions}>
-            <button
-              className={`${styles.actionButton} ${styles.depositButton}`}
-              onClick={() => {
-                setShowDepositModal(true);
-                generateQRCode(getReceivingAddress(selectedToken));
-              }}
-              disabled={!rkAddress}
-            >
-              <span className={styles.actionIcon}>↓</span>
-              Deposit
-            </button>
-            <button
-              className={`${styles.actionButton} ${styles.withdrawButton}`}
-              onClick={() => setShowWithdrawModal(true)}
-              disabled={(!backendUser && !authUser) || ((backendUser?.balance || authUser?.balance || 0) <= 0)}
-            >
-              <span className={styles.actionIcon}>✈</span>
-              Withdraw
-            </button>
-          </div>
+        <div className={dashboard.actions}>
+          <button
+            onClick={() => {
+              setShowDepositModal(true);
+              generateQRCode(getReceivingAddress(selectedToken));
+            }}
+          >
+            <span aria-hidden="true">↓</span> Deposit
+          </button>
         </div>
       </section>
 
@@ -1196,127 +1133,124 @@ export default function PortfolioApp() {
         </div>
       )}
 
-      <section className={styles.chartsSection}>
-        <h2>Live Crypto Charts</h2>
-        <p>Real-time cryptocurrency prices and market data</p>
-      </section>
-
-      <section className={styles.marketSection}>
-        <div className={styles.marketHeader}>
+      <section className={dashboard.assets} aria-labelledby="assets-heading">
+        <div className={dashboard.assetsHeader}>
           <div>
-            <h2>Live Crypto Market</h2>
-            <p>Real-time cryptocurrency prices and trading</p>
+            <h2 id="assets-heading">All assets</h2>
+            <p>Top cryptocurrencies by market cap</p>
           </div>
-          <button
-            className={styles.refreshButton}
-            onClick={() => window.location.reload()}
-          >
-            <span className={styles.refreshIcon}>↻</span>
-            Refresh
-          </button>
+          <div className={dashboard.controls}>
+            <input
+              type="search"
+              aria-label="Search assets"
+              placeholder="Search assets"
+              value={assetQuery}
+              onChange={(event) => setAssetQuery(event.target.value)}
+            />
+            <button onClick={() => window.location.reload()}>Refresh</button>
+          </div>
         </div>
-        {isLoading ? (
-          <div className={styles.loading}>Loading market data...</div>
-        ) : (
-          <div className={styles.cryptoList}>
-            {cryptoData.map((coin) => (
-              <div key={coin.id} className={styles.cryptoListItem}>
-                <div className={styles.cryptoListHeader}>
-                  <div className={styles.cryptoListLeft}>
-                    <img
-                      src={coin.image}
-                      alt={coin.name}
-                      className={styles.cryptoIcon}
-                    />
-                    <div className={styles.cryptoListInfo}>
-                      <div className={styles.cryptoSymbol}>{coin.symbol}</div>
-                      <div className={styles.cryptoName}>{coin.name}</div>
+        <div className={dashboard.tablePanel}>
+          <table className={dashboard.table}>
+            <caption className={dashboard.srOnly}>Cryptocurrency market prices and trends</caption>
+            <thead>
+              <tr>
+                <th scope="col">Asset</th>
+                <th scope="col">Price (USD)</th>
+                <th scope="col">24h change</th>
+                <th scope="col" className={dashboard.volume}>24h volume</th>
+                <th scope="col" className={dashboard.trend}>7d trend</th>
+                <th scope="col"><span className={dashboard.srOnly}>Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleAssets.map((coin) => (
+                <tr key={coin.id}>
+                  <th scope="row">
+                    <div className={dashboard.asset}>
+                      {coin.image && <img src={coin.image} alt="" width="32" height="32" />}
+                      <div><strong>{coin.name}</strong><span>{coin.symbol}</span></div>
                     </div>
-                  </div>
-                  <div className={styles.cryptoListCenter}>
-                    <div className={styles.cryptoPrice}>
-                      {formatPrice(coin.price)}
-                    </div>
-                    <div className={styles.cryptoChange}>
-                      <span
-                        className={
-                          Number.isFinite(coin.priceChange)
-                            ? (coin.priceChange >= 0 ? styles.positive : styles.negative)
-                            : undefined
-                        }
-                      >
-                        {formatPriceChange(coin.priceChange)}{" "}
-                        {formatPriceChangeAmount(coin.priceChangeAmount)}
-                      </span>
-                    </div>
-                  </div>
-                  <div className={styles.cryptoListRight}>
-                    <div className={styles.cryptoVolume}>
-                      Volume: {formatVolume(coin.volume)}
-                    </div>
-                    {Number.isFinite(coin.priceChange) && (
-                      <div className={styles.cryptoTrend}>
-                        <span
-                          className={
-                            coin.priceChange >= 0 ? styles.bull : styles.bear
-                          }
-                        >
-                          {coin.priceChange >= 0 ? "↗ BULL" : "↘ BEAR"}
-                        </span>
-                      </div>
-                    )}
+                  </th>
+                  <td>{formatPrice(coin.price)}</td>
+                  <td className={Number.isFinite(coin.priceChange)
+                    ? (coin.priceChange >= 0 ? dashboard.up : dashboard.down)
+                    : undefined}>
+                    {formatPriceChange(coin.priceChange)}
+                  </td>
+                  <td className={dashboard.volume}>{formatVolume(coin.volume)}</td>
+                  <td className={dashboard.trend}><AssetTrend prices={coin.sparkline} /></td>
+                  <td>
                     <button
-                      className={styles.tradeButton}
+                      className={dashboard.trade}
+                      aria-label={`Trade ${coin.symbol}`}
                       onClick={() => router.push(`/trade?symbol=${coin.symbol}`)}
                     >
-                      Trade {coin.symbol}
+                      Trade <span aria-hidden="true">↗</span>
                     </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className={styles.marketSummary}>
-        <div className={styles.summaryItem}>
-          <span className={styles.summaryLabel}>Gaining</span>
-          <span className={styles.summaryValue}>{gainingCoins}</span>
-        </div>
-        <div className={styles.summaryItem}>
-          <span className={styles.summaryLabel}>Declining</span>
-          <span className={styles.summaryValue}>{decliningCoins}</span>
-        </div>
-        <div className={styles.summaryItem}>
-          <span className={styles.summaryLabel}>Total Volume</span>
-          <span className={styles.summaryValue}>
-            {formatVolume(totalVolume)}
-          </span>
-        </div>
-        <div className={styles.summaryItem}>
-          <span className={styles.summaryLabel}>Cryptocurrencies</span>
-          <span className={styles.summaryValue}>{cryptoData.length}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {visibleAssets.length === 0 && (
+            <p className={dashboard.empty} role="status">
+              {isLoading ? "Loading market data…" : cryptoData.length === 0
+                ? "Market data is temporarily unavailable." : "No assets match your search."}
+            </p>
+          )}
         </div>
       </section>
-
-      <section className={styles.tradingInfo}>
-        <p>
-          Click on any cryptocurrency above to start trading. You'll be
-          redirected to the trading page where you can place UP/DOWN trades with
-          automated 50-50 resolution.
-        </p>
-      </section>
-
-      <section className={styles.quickActions}>
-        <a href="/market" className={styles.quickActionButton}>
-          Market Analysis
+      <nav className={dashboard.shortcuts} aria-label="Portfolio shortcuts">
+        <button
+          type="button"
+          aria-label="Withdraw"
+          title="Withdraw"
+          onClick={() => setShowWithdrawModal(true)}
+          disabled={(!backendUser && !authUser) || ((backendUser?.balance || authUser?.balance || 0) <= 0)}
+        >
+          <ShortcutIcon path="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+        </button>
+        <a href="/market" aria-label="Market analysis" title="Market analysis">
+          <ShortcutIcon path="M3 4v16h18M7 15l4-4 4 2 5-6m-4 0h4v4" />
         </a>
-        <a href="/ai-trading" className={styles.quickActionButton}>
-          Intelligent AI Trading
+        <a href="/ai-trading" aria-label="AI trading" title="AI trading">
+          <ShortcutIcon path="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z" />
         </a>
-      </section>
+      </nav>
     </main>
   );
 }
 
+function ShortcutIcon({ path }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <path d={path} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function AssetTrend({ prices }) {
+  const values = Array.isArray(prices) ? prices.filter(Number.isFinite) : [];
+  if (values.length < 2) return "—";
+
+  const min = Math.min(...values);
+  const range = Math.max(...values) - min;
+  const last = values[values.length - 1];
+  const points = values.map((value, index) => {
+    const x = index * 78 / (values.length - 1) + 1;
+    const y = range === 0 ? 13 : 24 - (value - min) * 22 / range;
+    return `${x.toFixed(2)},${y.toFixed(2)}`;
+  }).join(" ");
+
+  return (
+    <svg
+      viewBox="0 0 80 26"
+      role="img"
+      aria-label="Seven-day price trend"
+      className={last >= values[0] ? dashboard.up : dashboard.down}
+    >
+      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
