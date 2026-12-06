@@ -1,0 +1,118 @@
+.home {
+  min-height: 100svh;
+  color: #f3f5ee;
+  background: radial-gradient(ellipse at 78% 30%, #1b301f 0, transparent 48%), #101410;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  padding-inline: clamp(20px, 5vw, 80px);
+}
+
+.header, .hero, .platform {
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 24px;
+  border-bottom: 1px solid #354035;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -.05em;
+}
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: #101410;
+  background: #c6f66b;
+}
+
+.headerLink, .description, .platform p {
+  color: #b4bfb1;
+}
+
+.headerLink:hover { color: #c6f66b; }
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(28px, 5vw, 84px);
+  align-items: center;
+  padding-block: clamp(64px, 10vw, 150px);
+}
+
+.eyebrow {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: .75rem;
+}
+
+.eyebrow {
+  color: #c6f66b;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: 20px;
+}
+
+.intro h1 {
+  font-size: clamp(2.75rem, 6vw, 6rem);
+  line-height: .98;
+  letter-spacing: -.075em;
+}
+
+.intro em { color: #c6f66b; font-style: normal; }
+
+.description {
+  max-width: 34ch;
+  margin-top: 24px;
+  font-size: 1.1rem;
+  line-height: 1.65;
+}
+
+.action { margin-top: 28px; }
+
+.action :global(button), .button {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 19px;
+  border-radius: 10px;
+  background: #c6f66b;
+  color: #101410;
+  font-weight: 700;
+}
+
+.button:hover { background: #d9ff93; }
+
+.platform {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding-block: 26px 42px;
+  border-top: 1px solid #354035;
+}
+
+.platform h2 { font-size: 1rem; }
+.platform p { margin-top: 8px; font-size: .9rem; line-height: 1.5; }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+  .platform { grid-template-columns: 1fr; }
+}

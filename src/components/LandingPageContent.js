@@ -1,108 +1,54 @@
 "use client";
 
-import styles from "@/styles/Landing.module.css";
-import { useAccount } from "wagmi";
+import Link from "next/link";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
+import { useAccount } from "wagmi";
 import { useUser } from "@/contexts/UserContext";
+import LiveCandleChart from "./LiveCandleChart";
+import styles from "./LandingPageContent.module.css";
 
 export default function LandingPageContent() {
   const { isConnected } = useAccount();
   const { walletAddress } = useUser();
+  const connected = isConnected || Boolean(walletAddress);
 
-  // Wallet Gate - Show only connection screen if no wallet is connected
-  if (!walletAddress && !isConnected) {
-    return (
-      <main className={styles.container}>
-        <div className={styles.walletGate}>
-          <div className={styles.walletGateContent}>
-            <div className={styles.walletGateLogo}>
-              <div className={styles.logo}>WalletBase</div>
-            </div>
+  return (
+    <main className={styles.home}>
+      <header className={styles.header}>
+        <a href="/" className={styles.brand}>
+          <span className={styles.brandMark} aria-hidden="true">◈</span>
+          Coincents
+        </a>
+        <a href="#platform" className={styles.headerLink}>Platform</a>
+      </header>
 
-            <div className={styles.walletGateTitle}>
-              <h1>Welcome to WalletBase</h1>
-              <p>
-                Connect your wallet to access the decentralized trading platform
-              </p>
-            </div>
-
-            <div className={styles.walletGateFeatures}>
-              <div className={styles.featureItem}>
-                <div className={styles.featureIcon}>🔐</div>
-                <div className={styles.featureText}>
-                  <h3>Secure Wallet Connection</h3>
-                  <p>
-                    Connect with any Web3 wallet for secure, decentralized
-                    access
-                  </p>
-                </div>
-              </div>
-
-              <div className={styles.featureItem}>
-                <div className={styles.featureIcon}>📊</div>
-                <div className={styles.featureText}>
-                  <h3>Live Market Data</h3>
-                  <p>Real-time cryptocurrency prices and market analysis</p>
-                </div>
-              </div>
-
-              <div className={styles.featureItem}>
-                <div className={styles.featureIcon}>🤖</div>
-                <div className={styles.featureText}>
-                  <h3>AI Trading</h3>
-                  <p>Intelligent trading strategies powered by AI</p>
-                </div>
-              </div>
-
-              <div className={styles.featureItem}>
-                <div className={styles.featureIcon}>💎</div>
-                <div className={styles.featureText}>
-                  <h3>Multi-Chain Support</h3>
-                  <p>Trade ETH, BTC, and other cryptocurrencies</p>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.walletGateConnect}>
-              <div className={styles.walletGateButton}>
-                <ConnectButton />
-              </div>
-
-              <div className={styles.walletGateInfo}>
-                <p>
-                  Don't have a wallet?{" "}
-                  <a
-                    href="https://metamask.io/download/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Download MetaMask
-                  </a>
-                </p>
-                <p>
-                  By connecting, you agree to our Terms of Service and Privacy
-                  Policy
-                </p>
-              </div>
-            </div>
+      <section className={styles.hero} aria-labelledby="hero-title">
+        <div className={styles.intro}>
+          <p className={styles.eyebrow}>Decentralized trading</p>
+          <h1 id="hero-title">Crypto markets.<br /><em>Your wallet.</em></h1>
+          <p className={styles.description}>
+            Follow crypto markets, explore trading strategies, and manage your
+            portfolio from one place.
+          </p>
+          <div className={styles.action}>
+            {connected ? (
+              <Link href="/portfolio" className={styles.button}>
+                Open portfolio <span aria-hidden="true">↗</span>
+              </Link>
+            ) : (
+              <ConnectButton label="Connect wallet" />
+            )}
           </div>
         </div>
-      </main>
-    );
-  }
 
-  // Connected: show redirect CTA to portfolio
-  if (walletAddress || isConnected) {
-    return (
-      <main className={styles.container}>
-        <div className={styles.quickActions}>
-          <a href="/portfolio" className={styles.quickActionButton}>
-            Go to Portfolio
-          </a>
-        </div>
-      </main>
-    );
-  }
+        <LiveCandleChart symbol="BTC" />
+      </section>
 
-  return null;
+      <section id="platform" className={styles.platform} aria-label="Platform features">
+        <article><h2>Market tracking</h2><p>Follow prices across major crypto assets.</p></article>
+        <article><h2>Trading strategies</h2><p>Explore AI-assisted strategies in the trading dashboard.</p></article>
+        <article><h2>Portfolio overview</h2><p>See your holdings and activity in one place.</p></article>
+      </section>
+    </main>
+  );
 }
