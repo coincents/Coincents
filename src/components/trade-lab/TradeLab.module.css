@@ -1,0 +1,60 @@
+.page {
+  max-width: 1120px;
+  margin: auto;
+  padding: clamp(20px, 5vw, 56px);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+
+.header, .stats, .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.header { justify-content: space-between; margin-bottom: 24px; }
+.header a { color: var(--site-accent); }
+.header h1 { margin-top: 6px; }
+.label { color: var(--site-muted); font-size: .875rem; }
+.stats strong { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.stats { justify-content: space-between; }
+.controls { align-items: end; }
+.error { color: #ff9a8e; margin-bottom: 16px; }
+
+.panel {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--site-line);
+  border-radius: 16px;
+  background: var(--site-panel);
+}
+
+.panel label { display: grid; gap: 6px; font-size: .875rem; }
+.panel :is(button, input, select) { font: inherit; border-radius: 8px; padding: 9px 12px; }
+.panel :is(input, select) {
+  width: min(100%, 280px);
+  border: 1px solid var(--site-line);
+  color: var(--foreground);
+  background: var(--background);
+}
+.panel button {
+  justify-self: start;
+  border: 1px solid var(--site-accent);
+  background: var(--site-accent);
+  color: var(--background);
+  cursor: pointer;
+  font-weight: 650;
+}
+.panel button.secondary { background: var(--site-raised); color: var(--site-accent); border-color: var(--site-line); }
+.panel button:disabled { opacity: .6; cursor: default; }
+
+.tableWrap { overflow-x: auto; }
+.tableWrap table { width: 100%; border-collapse: collapse; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tableWrap :is(th, td) { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--site-line); }
+.tableWrap th { color: var(--site-muted); font-size: .8rem; }
+
+.accounts { list-style: none; display: grid; gap: 8px; }
+.accounts li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--site-line); }
