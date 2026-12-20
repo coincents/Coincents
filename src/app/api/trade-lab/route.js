@@ -7,6 +7,7 @@ import {
   isAdminSession,
   placeTrade,
   setDemoBalance,
+  setDemoName,
   snapshot,
   walletAccount,
 } from "@/lib/trade-lab";
@@ -86,6 +87,12 @@ export async function POST(request) {
   const wallet = request.cookies.get(WALLET_COOKIE)?.value;
 
   switch (body.action) {
+    case "setName": {
+      const session = body.view === "wallet" ? wallet : user;
+      if (!session) return reply({ error: "Sign in first." }, 401);
+      const error = await setDemoName(session, body.name);
+      return error ? reply({ error }, 400) : reply(await snapshot(session));
+    }
     case "walletChallenge": {
       const challenge = await requestWalletChallenge(body.address, body.chainId, origin);
       return challenge ? reply(challenge) : reply({ error: "Invalid wallet or chain." }, 400);

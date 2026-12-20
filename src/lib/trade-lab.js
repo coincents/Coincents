@@ -4,7 +4,7 @@ import { withLabState } from "./trade-lab-store.js";
 export const DEMO_ADMIN_COOKIE = "coin_trade_lab_ops";
 
 const DURATIONS = new Set([10, 30, 60]);
-const STARTING_CREDITS = 100_000;
+const STARTING_CREDITS = 0;
 const RETURN_PERCENT = 20;
 const DEMO_ASSETS = { BTC: 6_500_000, ETH: 200_000, SOL: 15_000 };
 
@@ -68,12 +68,12 @@ export async function snapshot(session, admin = false) {
     price: demoPrice(Date.now()),
     now: Date.now(),
     prices: Object.fromEntries(Object.keys(DEMO_ASSETS).map((asset) => [asset, demoPrice(Date.now(), asset)])),
-    account: account ? { id: account.id, balance: account.balance, walletAddress: account.walletAddress } : null,
-    accounts: admin ? state.accounts.map(({ id, balance, walletAddress, createdAt }) => ({
-      id, balance, createdAt,
+    account: account ? { id: account.id, name: account.name, balance: account.balance, walletAddress: account.walletAddress } : null,
+    accounts: admin ? state.accounts.map(({ id, name, balance, walletAddress, createdAt }) => ({
+      id, name, balance, createdAt,
       walletLabel: walletAddress ? `${walletAddress.slice(0, 8)}…${walletAddress.slice(-4)}` : null,
     })) : [],
-    trades: trades.slice(-100).reverse(),
+    trades: trades.slice().reverse(),
   };
 }
 
@@ -100,6 +100,26 @@ export async function walletAccount(address) {
     return true;
   });
   return session;
+}
+
+export async function setDemoName(session, name) {
+  if (typeof name !== "string") return "Enter a display name.";
+  const value = name.trim();
+  if (!value || value.length > 48 || /[\p{Cc}\p{Cf}]/u.test(value)) {
+    return "Enter a display name of 1–48 characters.";
+  }
+  let error;
+  await updateState((state) => {
+    const account = state.accounts.find(({ sessionId }) => sessionId === session);
+    if (!session || !account) {
+      error = "Sign in first.";
+      return false;
+    }
+    if (account.name === value) return false;
+    account.name = value;
+    return true;
+  });
+  return error;
 }
 
 export async function setDemoBalance(adminSession, accountId, balance) {
@@ -136,6 +156,10 @@ export async function placeTrade(session, { direction, stake, duration, asset = 
     }
     if (!account || account.balance < stake) {
       error = "Your demo account has insufficient credits.";
+      return false;
+    }
+    if (!account.name) {
+      error = "Enter a display name before placing a trade.";
       return false;
     }
     if (state.trades.length >= 10_000) {

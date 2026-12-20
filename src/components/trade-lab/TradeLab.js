@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./TradeLab.module.css";
 
 const endpoint = "/api/trade-lab/";
@@ -93,8 +93,21 @@ export default function TradeLab({ admin = false, wallet, initialData = null, in
     }
   }
 
+  const tradesByAccount = useMemo(() => {
+    const grouped = new Map();
+    if (!admin || !data) return grouped;
+    for (const trade of data.trades) {
+      if (!grouped.has(trade.accountId)) grouped.set(trade.accountId, []);
+      grouped.get(trade.accountId).push(trade);
+    }
+    return grouped;
+  }, [admin, data]);
+
   const walletSignedIn = !wallet || Boolean(wallet.address &&
     data?.account?.walletAddress === wallet.address);
+
+  const needsName = !admin && walletSignedIn && Boolean(data?.account && !data.account.name);
+  const canTrade = !admin && data?.account?.balance >= Number(stake) * 100;
 
   return (
     <main className={styles.page}>
@@ -126,7 +139,6 @@ export default function TradeLab({ admin = false, wallet, initialData = null, in
       {ready && !admin && !wallet && data && !data.account && (
         <section className={styles.panel}>
           <h2>Open a demo account</h2>
-          <p>Start with 1,000 credits and place a timed trade against the simulated price.</p>
           <button disabled={busy} onClick={() => send({ action: "start" })}>Start trading</button>
         </section>
       )}
@@ -139,7 +151,22 @@ export default function TradeLab({ admin = false, wallet, initialData = null, in
         </section>
       )}
 
-      {data && (admin || (data.account && walletSignedIn)) && (
+      {needsName && (
+        <form className={styles.panel} onSubmit={(event) => {
+          event.preventDefault();
+          const name = new FormData(event.currentTarget).get("name");
+          send({ action: "setName", view, name });
+        }}>
+          <label>
+            Display name
+            <input name="name" autoComplete="nickname" maxLength={48} required />
+          </label>
+          <p className={styles.label}>Shown in the demo admin. You can use a nickname.</p>
+          <button disabled={busy}>Continue</button>
+        </form>
+      )}
+
+      {data && (admin || (data.account && walletSignedIn && !needsName)) && (
         <>
           <section className={styles.panel}>
             <div className={styles.stats}>
@@ -147,7 +174,7 @@ export default function TradeLab({ admin = false, wallet, initialData = null, in
               {admin ? (
                 <div><p className={styles.label}>Demo accounts</p><strong>{data.accounts.length}</strong></div>
               ) : (
-                <div><p className={styles.label}>Available credits</p><strong>{credits(data.account.balance)}</strong></div>
+                <div><p className={styles.label}>{data.account.name} · Available demo credits</p><strong>{credits(data.account.balance)}</strong></div>
               )}
               {admin && <form method="post" action={endpoint}>
                 <button className={styles.secondary} name="action" value="logout">Sign out</button>
@@ -176,61 +203,80 @@ export default function TradeLab({ admin = false, wallet, initialData = null, in
                   <option value="30">30 seconds</option>
                   <option value="60">60 seconds</option>
                 </select></label>
-                <button disabled={busy} value="UP">Trade up</button>
-                <button disabled={busy} value="DOWN" className={styles.secondary}>Trade down</button>
+                <button disabled={busy || !canTrade} value="UP">Trade up</button>
+                <button disabled={busy || !canTrade} value="DOWN" className={styles.secondary}>Trade down</button>
               </form>
             )}
+            {!admin && data.account.balance === 0 && <p className={styles.label}>Your demo balance is zero.</p>}
             <p className={styles.label}>Trades settle at expiry. Wins earn 20% of the stake. Ties return the stake.</p>
           </section>
 
-          {admin && data.accounts.length > 0 && (
+          {admin ? (
             <section className={styles.panel}>
-              <h2>Account balances</h2>
-              <ul className={styles.accounts}>{data.accounts.map((account) => (
-                <li key={account.id}>
-                  <div>
-                    <span>{account.walletLabel ?? account.id.slice(0, 8)}</span>
-                    <strong>{credits(account.balance)} credits</strong>
-                  </div>
-                  <form className={styles.balanceEdit} method="post" action={endpoint}>
-                    <input type="hidden" name="action" value="setBalance" />
-                    <input type="hidden" name="accountId" value={account.id} />
-                    <input name="balance" type="number" min="0" max="1000000" step=".01"
-                      aria-label={`New balance for ${account.id.slice(0, 8)}`} placeholder="New balance" required />
-                    <button disabled={busy}>Update</button>
-                  </form>
-                </li>
-              ))}</ul>
+              <h2>Accounts</h2>
+              {data.accounts.length === 0 ? <p>No accounts yet.</p> : data.accounts.map((account) => (
+                <AccountGroup key={account.id} account={account} trades={tradesByAccount.get(account.id) ?? []} />
+              ))}
+            </section>
+          ) : (
+            <section className={styles.panel}>
+              <h2>Trades</h2>
+              <TradeTable trades={data.trades} />
             </section>
           )}
-
-          <section className={styles.panel}>
-            <h2>Trades</h2>
-            {data.trades.length === 0 ? <p>No trades yet.</p> : (
-              <div className={styles.tableWrap}>
-                <table>
-                  <thead><tr>
-                    {admin && <th scope="col">Account</th>}
-                    <th scope="col">Coin</th><th scope="col">Direction</th><th scope="col">Stake</th>
-                    <th scope="col">Entry</th><th scope="col">Close</th>
-                    <th scope="col">Expiry (UTC)</th><th scope="col">Status</th><th scope="col">P&L</th>
-                  </tr></thead>
-                  <tbody>{data.trades.map((trade) => (
-                    <tr key={trade.id}>
-                      {admin && <td>{trade.accountId.slice(0, 8)}</td>}
-                      <td>{trade.asset ?? "ETH"}</td><td>{trade.direction}</td><td>{credits(trade.stake)}</td>
-                      <td>{credits(trade.openPrice)}</td>
-                      <td>{trade.closePrice == null ? "—" : credits(trade.closePrice)}</td>
-                      <td>{time(trade.expiresAt)}</td><td>{trade.status}</td>
-                      <td>{trade.pnl == null ? "—" : credits(trade.pnl)}</td>
-                    </tr>
-                  ))}</tbody>
-                </table>
-              </div>
-            )}
-          </section>
         </>
       )}
     </main>
+  );
+}
+
+function AccountGroup({ account, trades }) {
+  const [expanded, setExpanded] = useState(false);
+  const accountNumber = account.id.slice(0, 8);
+
+  return (
+    <details className={styles.accountGroup} onToggle={(event) => setExpanded(event.currentTarget.open)}>
+      <summary>
+        <strong>{account.name || `Account ${accountNumber}`}</strong>
+        <span> · {accountNumber} · {credits(account.balance)} credits · {trades.length} {trades.length === 1 ? "trade" : "trades"}</span>
+      </summary>
+      {expanded && (
+        <div className={styles.accountDetails}>
+          {account.walletLabel && <p className={styles.label}>{account.walletLabel}</p>}
+          <form className={styles.balanceEdit} method="post" action={endpoint}>
+            <input type="hidden" name="action" value="setBalance" />
+            <input type="hidden" name="accountId" value={account.id} />
+            <input name="balance" type="number" min="0" max="1000000" step=".01"
+              aria-label={`New balance for ${accountNumber}`} placeholder="New balance" required />
+            <button>Update balance</button>
+          </form>
+          <TradeTable trades={trades} />
+        </div>
+      )}
+    </details>
+  );
+}
+
+function TradeTable({ trades }) {
+  if (trades.length === 0) return <p>No trades yet.</p>;
+  return (
+    <div className={styles.tableWrap}>
+      <table>
+        <thead><tr>
+          <th scope="col">Coin</th><th scope="col">Direction</th><th scope="col">Stake</th>
+          <th scope="col">Entry</th><th scope="col">Close</th>
+          <th scope="col">Expiry (UTC)</th><th scope="col">Status</th><th scope="col">P&L</th>
+        </tr></thead>
+        <tbody>{trades.map((trade) => (
+          <tr key={trade.id}>
+            <td>{trade.asset ?? "ETH"}</td><td>{trade.direction}</td><td>{credits(trade.stake)}</td>
+            <td>{credits(trade.openPrice)}</td>
+            <td>{trade.closePrice == null ? "—" : credits(trade.closePrice)}</td>
+            <td>{time(trade.expiresAt)}</td><td>{trade.status}</td>
+            <td>{trade.pnl == null ? "—" : credits(trade.pnl)}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
   );
 }

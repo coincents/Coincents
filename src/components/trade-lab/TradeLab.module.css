@@ -56,10 +56,11 @@
 .tableWrap :is(th, td) { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--site-line); }
 .tableWrap th { color: var(--site-muted); font-size: .8rem; }
 
-.accounts { list-style: none; display: grid; gap: 8px; }
-.accounts li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--site-line); }
 
-.accounts li { flex-wrap: wrap; align-items: center; }
-.accounts li > div { display: grid; gap: 4px; }
 .balanceEdit { display: flex; gap: 8px; }
 .balanceEdit input { min-width: 0; max-width: 145px; }
+
+.accountGroup { border-top: 1px solid var(--site-line); padding-block: 12px; }
+.accountGroup summary { cursor: pointer; overflow-wrap: anywhere; }
+.accountGroup summary span { color: var(--site-muted); }
+.accountDetails { display: grid; min-width: 0; gap: 12px; margin-top: 14px; }
