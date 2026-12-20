@@ -41,7 +41,7 @@ export default function TradeLab({ admin = false, wallet }) {
           setError(error.message);
         }
       } finally {
-        if (!controller.signal.aborted) timer = setTimeout(refresh, 1000);
+        if (!controller.signal.aborted) timer = setTimeout(refresh, 3000);
       }
     }
 
@@ -97,7 +97,7 @@ export default function TradeLab({ admin = false, wallet }) {
     <main className={styles.page}>
       <header className={styles.header}>
         <div>
-          <p className={styles.label}>Local simulation · demo credits</p>
+          <p className={styles.label}>Simulation · demo credits</p>
           <h1>{admin ? "Trade Lab Admin" : wallet ? "Test dashboard" : "Trade Lab"}</h1>
         </div>
         {wallet ? wallet.connectButton : (
@@ -185,9 +185,7 @@ export default function TradeLab({ admin = false, wallet }) {
               <ul className={styles.accounts}>{data.accounts.map((account) => (
                 <li key={account.id}>
                   <div>
-                    <span title={account.walletAddress}>{account.walletAddress
-                      ? `${account.walletAddress.slice(0, 8)}…${account.walletAddress.slice(-4)}`
-                      : account.id.slice(0, 8)}</span>
+                    <span>{account.walletLabel ?? account.id.slice(0, 8)}</span>
                     <strong>{credits(account.balance)} credits</strong>
                   </div>
                   <form className={styles.balanceEdit} onSubmit={(event) => {

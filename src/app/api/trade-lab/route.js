@@ -24,38 +24,48 @@ function reply(data, status = 200) {
   return NextResponse.json(data, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-function localRequest(request) {
-  if (process.env.NODE_ENV !== "development") return false;
+function allowedOrigin(request) {
   const host = request.headers.get("host");
-  if (!host) return false;
+  if (!host) return null;
+  if (process.env.NODE_ENV === "production") {
+    const configuredOrigin = process.env.TRADE_LAB_ORIGIN || "https://www.coincents.org";
+    try {
+      const url = new URL(configuredOrigin);
+      return url.host === host ? url.origin : null;
+    } catch {
+      return null;
+    }
+  }
+  if (process.env.NODE_ENV !== "development") return null;
   try {
     const local = new URL("http://" + host);
-    return local.host === host && loopback.has(local.hostname);
+    return local.host === host && loopback.has(local.hostname) ? local.origin : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
-export function GET(request) {
-  if (!localRequest(request)) return reply({ error: "Not found." }, 404);
+export async function GET(request) {
+  if (!allowedOrigin(request)) return reply({ error: "Not found." }, 404);
   const view = request.nextUrl.searchParams.get("view");
   if (view === "admin") {
-    if (!isAdminSession(request.cookies.get(ADMIN_COOKIE)?.value)) {
+    if (!(await isAdminSession(request.cookies.get(ADMIN_COOKIE)?.value))) {
       return reply({ error: "Sign in to view the demo admin." }, 401);
     }
-    return reply(snapshot(undefined, true));
+    return reply(await snapshot(undefined, true));
   }
-  if (view === "wallet") return reply(snapshot(request.cookies.get(WALLET_COOKIE)?.value));
-  return reply(snapshot(request.cookies.get(USER_COOKIE)?.value));
+  if (view === "wallet") return reply(await snapshot(request.cookies.get(WALLET_COOKIE)?.value));
+  return reply(await snapshot(request.cookies.get(USER_COOKIE)?.value));
 }
 
 export async function POST(request) {
-  if (!localRequest(request)) return reply({ error: "Not found." }, 404);
-  const origin = request.headers.get("origin");
-  if (origin !== "http://" + request.headers.get("host")) {
+  const origin = allowedOrigin(request);
+  if (!origin) return reply({ error: "Not found." }, 404);
+  if (request.headers.get("origin") !== origin) {
     return reply({ error: "Invalid origin." }, 403);
   }
 
+  const sessionCookie = { ...cookie, secure: origin.startsWith("https:") };
   const body = await request.json().catch(() => null);
   if (!body) return reply({ error: "Invalid request." }, 400);
 
@@ -65,56 +75,60 @@ export async function POST(request) {
 
   switch (body.action) {
     case "walletChallenge": {
-      const challenge = requestWalletChallenge(body.address, body.chainId, origin);
+      const challenge = await requestWalletChallenge(body.address, body.chainId, origin);
       return challenge ? reply(challenge) : reply({ error: "Invalid wallet or chain." }, 400);
     }
     case "walletVerify": {
       const address = await verifyWalletChallenge(body.id, body.signature);
       if (!address) return reply({ error: "Wallet verification failed. Try again." }, 401);
-      const session = walletAccount(address);
-      const response = reply(snapshot(session));
-      response.cookies.set(WALLET_COOKIE, session, { ...cookie, maxAge: 30 * 86_400 });
+      const session = await walletAccount(address);
+      if (!session) return reply({ error: "The demo has reached its account limit." }, 503);
+      const response = reply(await snapshot(session));
+      response.cookies.set(WALLET_COOKIE, session, { ...sessionCookie, maxAge: 30 * 86_400 });
       return response;
     }
     case "walletTrade": {
       if (!wallet || typeof body.walletAddress !== "string" || !body.walletAddress) {
         return reply({ error: "Sign in with your wallet first." }, 401);
       }
-      const error = placeTrade(wallet, body);
-      return error ? reply({ error }, 400) : reply(snapshot(wallet));
+      const error = await placeTrade(wallet, body);
+      return error ? reply({ error }, 400) : reply(await snapshot(wallet));
     }
     case "setBalance": {
-      if (!isAdminSession(admin)) return reply({ error: "Sign in." }, 401);
-      const error = setDemoBalance(admin, body.accountId, body.balance);
-      return error ? reply({ error }, 400) : reply(snapshot(undefined, true));
+      if (!(await isAdminSession(admin))) return reply({ error: "Sign in." }, 401);
+      const error = await setDemoBalance(admin, body.accountId, body.balance);
+      return error ? reply({ error }, 400) : reply(await snapshot(undefined, true));
     }
     case "login": {
       if (body.username !== "admin" || body.password !== "admin") {
         return reply({ error: "Incorrect demo credentials." }, 401);
       }
-      endAdminSession(admin);
-      const response = reply(snapshot(undefined, true));
-      response.cookies.set(ADMIN_COOKIE, createAdminSession(), { ...cookie, maxAge: 28_800 });
+      const session = await createAdminSession(admin);
+      if (!session) return reply({ error: "The demo has reached its session limit." }, 503);
+      const response = reply(await snapshot(undefined, true));
+      response.cookies.set(ADMIN_COOKIE, session, { ...sessionCookie, maxAge: 28_800 });
       return response;
     }
     case "logout": {
-      endAdminSession(admin);
+      await endAdminSession(admin);
       const response = reply({ ok: true });
-      response.cookies.set(ADMIN_COOKIE, "", { ...cookie, maxAge: 0 });
+      response.cookies.set(ADMIN_COOKIE, "", { ...sessionCookie, maxAge: 0 });
       return response;
     }
     case "start": {
-      const current = snapshot(user);
+      if (process.env.NODE_ENV === "production") return reply({ error: "Connect a wallet to start." }, 403);
+      const current = await snapshot(user);
       if (current.account) return reply(current);
-      const session = createAccount();
-      const response = reply(snapshot(session));
-      response.cookies.set(USER_COOKIE, session, { ...cookie, maxAge: 30 * 86_400 });
+      const session = await createAccount();
+      const response = reply(await snapshot(session));
+      response.cookies.set(USER_COOKIE, session, { ...sessionCookie, maxAge: 30 * 86_400 });
       return response;
     }
     case "trade": {
+      if (process.env.NODE_ENV === "production") return reply({ error: "Connect a wallet to trade." }, 403);
       if (!user) return reply({ error: "Start a demo account first." }, 401);
-      const error = placeTrade(user, body);
-      return error ? reply({ error }, 400) : reply(snapshot(user));
+      const error = await placeTrade(user, body);
+      return error ? reply({ error }, 400) : reply(await snapshot(user));
     }
     default:
       return reply({ error: "Unknown action." }, 400);
