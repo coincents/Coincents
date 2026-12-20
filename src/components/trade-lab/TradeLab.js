@@ -7,7 +7,9 @@ const endpoint = "/api/trade-lab/";
 const credits = (amount) => (amount / 100).toFixed(2);
 const time = (timestamp) => new Date(timestamp).toLocaleTimeString();
 
-export default function TradeLab({ admin = false }) {
+export default function TradeLab({ admin = false, wallet }) {
+  const view = admin ? "admin" : wallet ? "wallet" : "user";
+  const [asset, setAsset] = useState("ETH");
   const [data, setData] = useState(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
@@ -25,7 +27,7 @@ export default function TradeLab({ admin = false }) {
       const startedAt = revision.current;
       try {
         if (writing.current) return;
-        const response = await fetch(admin ? endpoint + "?view=admin" : endpoint, {
+        const response = await fetch(endpoint + "?view=" + view, {
           signal: controller.signal,
           cache: "no-store",
         });
@@ -48,7 +50,18 @@ export default function TradeLab({ admin = false }) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [admin]);
+  }, [view]);
+
+  async function post(body) {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    return result;
+  }
 
   async function send(body) {
     if (writing.current) return;
@@ -57,30 +70,39 @@ export default function TradeLab({ admin = false }) {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
-      setData(body.action === "logout" ? null : result);
+      if (body.action === "walletSignIn") {
+        const challenge = await post({
+          action: "walletChallenge",
+          address: wallet.address,
+          chainId: wallet.chainId,
+        });
+        const signature = await wallet.signMessageAsync({ message: challenge.message });
+        setData(await post({ action: "walletVerify", id: challenge.id, signature }));
+      } else {
+        const result = await post(body);
+        setData(body.action === "logout" ? null : result);
+      }
     } catch (error) {
-      setError(error.message);
+      setError(error.shortMessage || error.message);
     } finally {
       writing.current = false;
       setBusy(false);
     }
   }
 
+  const walletSignedIn = !wallet || Boolean(wallet.address &&
+    data?.account?.walletAddress === wallet.address);
+
   return (
     <main className={styles.page}>
       <header className={styles.header}>
         <div>
           <p className={styles.label}>Local simulation · demo credits</p>
-          <h1>{admin ? "Trade Lab Admin" : "Trade Lab"}</h1>
+          <h1>{admin ? "Trade Lab Admin" : wallet ? "Test dashboard" : "Trade Lab"}</h1>
         </div>
-        <a href={admin ? "/trade-lab/" : "/ops-lab/"}>{admin ? "User view" : "Admin view"}</a>
+        {wallet ? wallet.connectButton : (
+          <a href={admin ? "/test-dashboard/" : "/ops-lab/"}>{admin ? "Test dashboard" : "Admin view"}</a>
+        )}
       </header>
 
       {error && <p role="alert" className={styles.error}>{error}</p>}
@@ -99,7 +121,7 @@ export default function TradeLab({ admin = false }) {
         </form>
       )}
 
-      {ready && !admin && data && !data.account && (
+      {ready && !admin && !wallet && data && !data.account && (
         <section className={styles.panel}>
           <h2>Open a demo account</h2>
           <p>Start with 1,000 credits and place a timed trade against the simulated price.</p>
@@ -107,11 +129,19 @@ export default function TradeLab({ admin = false }) {
         </section>
       )}
 
-      {data && (admin || data.account) && (
+      {wallet && ready && !walletSignedIn && (
+        <section className={styles.panel}>
+          {wallet.address ? (
+            <button disabled={busy} onClick={() => send({ action: "walletSignIn" })}>Sign in with wallet</button>
+          ) : <p>Connect a wallet to start.</p>}
+        </section>
+      )}
+
+      {data && (admin || (data.account && walletSignedIn)) && (
         <>
           <section className={styles.panel}>
             <div className={styles.stats}>
-              <div><p className={styles.label}>Simulated price</p><strong>{credits(data.price)}</strong></div>
+              <div><p className={styles.label}>Simulated price</p><strong>{credits(data.prices?.[asset] ?? data.price)}</strong></div>
               {admin ? (
                 <div><p className={styles.label}>Demo accounts</p><strong>{data.accounts.length}</strong></div>
               ) : (
@@ -123,12 +153,19 @@ export default function TradeLab({ admin = false }) {
               <form className={styles.controls} onSubmit={(event) => {
                 event.preventDefault();
                 send({
-                  action: "trade",
+                  action: wallet ? "walletTrade" : "trade",
+                  walletAddress: wallet?.address,
+                  asset,
                   direction: event.nativeEvent.submitter.value,
                   stake: Number(stake) * 100,
                   duration: Number(duration),
                 });
               }}>
+                {wallet && <label>Coin<select value={asset} onChange={(event) => setAsset(event.target.value)}>
+                  <option value="BTC">Bitcoin</option>
+                  <option value="ETH">Ethereum</option>
+                  <option value="SOL">Solana</option>
+                </select></label>}
                 <label>Stake in credits<input type="number" min="5" max="1000" step="1" required value={stake} onChange={(event) => setStake(event.target.value)} /></label>
                 <label>Duration<select value={duration} onChange={(event) => setDuration(event.target.value)}>
                   <option value="10">10 seconds</option>
@@ -146,7 +183,24 @@ export default function TradeLab({ admin = false }) {
             <section className={styles.panel}>
               <h2>Account balances</h2>
               <ul className={styles.accounts}>{data.accounts.map((account) => (
-                <li key={account.id}>{account.id.slice(0, 8)} <strong>{credits(account.balance)} credits</strong></li>
+                <li key={account.id}>
+                  <div>
+                    <span title={account.walletAddress}>{account.walletAddress
+                      ? `${account.walletAddress.slice(0, 8)}…${account.walletAddress.slice(-4)}`
+                      : account.id.slice(0, 8)}</span>
+                    <strong>{credits(account.balance)} credits</strong>
+                  </div>
+                  <form className={styles.balanceEdit} onSubmit={(event) => {
+                    event.preventDefault();
+                    const form = event.currentTarget;
+                    const value = new FormData(form).get("balance");
+                    send({ action: "setBalance", accountId: account.id, balance: Math.round(Number(value) * 100) });
+                  }}>
+                    <input name="balance" type="number" min="0" max="1000000" step=".01"
+                      aria-label={`New balance for ${account.id.slice(0, 8)}`} placeholder="New balance" required />
+                    <button disabled={busy}>Update</button>
+                  </form>
+                </li>
               ))}</ul>
             </section>
           )}
@@ -158,14 +212,14 @@ export default function TradeLab({ admin = false }) {
                 <table>
                   <thead><tr>
                     {admin && <th scope="col">Account</th>}
-                    <th scope="col">Direction</th><th scope="col">Stake</th>
+                    <th scope="col">Coin</th><th scope="col">Direction</th><th scope="col">Stake</th>
                     <th scope="col">Entry</th><th scope="col">Close</th>
                     <th scope="col">Expiry</th><th scope="col">Status</th><th scope="col">P&L</th>
                   </tr></thead>
                   <tbody>{data.trades.map((trade) => (
                     <tr key={trade.id}>
                       {admin && <td>{trade.accountId.slice(0, 8)}</td>}
-                      <td>{trade.direction}</td><td>{credits(trade.stake)}</td>
+                      <td>{trade.asset ?? "ETH"}</td><td>{trade.direction}</td><td>{credits(trade.stake)}</td>
                       <td>{credits(trade.openPrice)}</td>
                       <td>{trade.closePrice == null ? "—" : credits(trade.closePrice)}</td>
                       <td>{time(trade.expiresAt)}</td><td>{trade.status}</td>

@@ -58,3 +58,8 @@
 
 .accounts { list-style: none; display: grid; gap: 8px; }
 .accounts li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--site-line); }
+
+.accounts li { flex-wrap: wrap; align-items: center; }
+.accounts li > div { display: grid; gap: 4px; }
+.balanceEdit { display: flex; gap: 8px; }
+.balanceEdit input { min-width: 0; max-width: 145px; }
