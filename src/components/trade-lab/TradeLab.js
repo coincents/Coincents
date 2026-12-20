@@ -5,21 +5,23 @@ import styles from "./TradeLab.module.css";
 
 const endpoint = "/api/trade-lab/";
 const credits = (amount) => (amount / 100).toFixed(2);
-const time = (timestamp) => new Date(timestamp).toLocaleTimeString();
+const time = (timestamp) => new Date(timestamp).toISOString().slice(11, 19);
 
-export default function TradeLab({ admin = false, wallet }) {
+export default function TradeLab({ admin = false, wallet, initialData = null, initialError = "" }) {
   const view = admin ? "admin" : wallet ? "wallet" : "user";
   const [asset, setAsset] = useState("ETH");
-  const [data, setData] = useState(null);
-  const [ready, setReady] = useState(false);
-  const [error, setError] = useState("");
+  const [data, setData] = useState(initialData);
+  const [ready, setReady] = useState(admin);
+  const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
   const [stake, setStake] = useState("25");
   const [duration, setDuration] = useState("10");
   const writing = useRef(false);
   const revision = useRef(0);
 
+  const signedInAdmin = admin && Boolean(data);
   useEffect(() => {
+    if (admin && !signedInAdmin) return;
     let timer;
     const controller = new AbortController();
 
@@ -27,7 +29,7 @@ export default function TradeLab({ admin = false, wallet }) {
       const startedAt = revision.current;
       try {
         if (writing.current) return;
-        const response = await fetch(endpoint + "?view=" + view, {
+        const response = await fetch(admin ? "/ops-lab/feed/" : endpoint + "?view=" + view, {
           signal: controller.signal,
           cache: "no-store",
         });
@@ -36,9 +38,10 @@ export default function TradeLab({ admin = false, wallet }) {
         if (!response.ok && response.status !== 401) throw new Error(result.error);
         setData(response.ok ? result : null);
         setReady(true);
+        setError((current) => current === "Live updates are unavailable." ? "" : current);
       } catch (error) {
         if (!controller.signal.aborted && startedAt === revision.current) {
-          setError(error.message);
+          setError(admin ? "Live updates are unavailable." : error.message);
         }
       } finally {
         if (!controller.signal.aborted) timer = setTimeout(refresh, 3000);
@@ -50,7 +53,7 @@ export default function TradeLab({ admin = false, wallet }) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [view]);
+  }, [view, admin, signedInAdmin]);
 
   async function post(body) {
     const response = await fetch(endpoint, {
@@ -105,15 +108,14 @@ export default function TradeLab({ admin = false, wallet }) {
         )}
       </header>
 
-      {error && <p role="alert" className={styles.error}>{error}</p>}
+      {error && <p role="alert" className={styles.error}>
+        {error}{error === "Live updates are unavailable." && <> <a href="/ops-lab/">Refresh</a></>}
+      </p>}
       {!ready && <p role="status">Loading the trade lab…</p>}
 
       {ready && admin && !data && (
-        <form className={styles.panel} onSubmit={(event) => {
-          event.preventDefault();
-          const form = new FormData(event.currentTarget);
-          send({ action: "login", username: form.get("username"), password: form.get("password") });
-        }}>
+        <form className={styles.panel} method="post" action={endpoint}>
+          <input type="hidden" name="action" value="login" />
           <h2>Demo admin sign-in</h2>
           <label>Username<input name="username" autoComplete="username" required /></label>
           <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
@@ -147,7 +149,9 @@ export default function TradeLab({ admin = false, wallet }) {
               ) : (
                 <div><p className={styles.label}>Available credits</p><strong>{credits(data.account.balance)}</strong></div>
               )}
-              {admin && <button className={styles.secondary} disabled={busy} onClick={() => send({ action: "logout" })}>Sign out</button>}
+              {admin && <form method="post" action={endpoint}>
+                <button className={styles.secondary} name="action" value="logout">Sign out</button>
+              </form>}
             </div>
             {!admin && (
               <form className={styles.controls} onSubmit={(event) => {
@@ -188,12 +192,9 @@ export default function TradeLab({ admin = false, wallet }) {
                     <span>{account.walletLabel ?? account.id.slice(0, 8)}</span>
                     <strong>{credits(account.balance)} credits</strong>
                   </div>
-                  <form className={styles.balanceEdit} onSubmit={(event) => {
-                    event.preventDefault();
-                    const form = event.currentTarget;
-                    const value = new FormData(form).get("balance");
-                    send({ action: "setBalance", accountId: account.id, balance: Math.round(Number(value) * 100) });
-                  }}>
+                  <form className={styles.balanceEdit} method="post" action={endpoint}>
+                    <input type="hidden" name="action" value="setBalance" />
+                    <input type="hidden" name="accountId" value={account.id} />
                     <input name="balance" type="number" min="0" max="1000000" step=".01"
                       aria-label={`New balance for ${account.id.slice(0, 8)}`} placeholder="New balance" required />
                     <button disabled={busy}>Update</button>
@@ -212,7 +213,7 @@ export default function TradeLab({ admin = false, wallet }) {
                     {admin && <th scope="col">Account</th>}
                     <th scope="col">Coin</th><th scope="col">Direction</th><th scope="col">Stake</th>
                     <th scope="col">Entry</th><th scope="col">Close</th>
-                    <th scope="col">Expiry</th><th scope="col">Status</th><th scope="col">P&L</th>
+                    <th scope="col">Expiry (UTC)</th><th scope="col">Status</th><th scope="col">P&L</th>
                   </tr></thead>
                   <tbody>{data.trades.map((trade) => (
                     <tr key={trade.id}>

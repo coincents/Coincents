@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { withLabState } from "./trade-lab-store.js";
 
+export const DEMO_ADMIN_COOKIE = "coin_trade_lab_ops";
+
 const DURATIONS = new Set([10, 30, 60]);
 const STARTING_CREDITS = 100_000;
 const RETURN_PERCENT = 20;

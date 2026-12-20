@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  DEMO_ADMIN_COOKIE,
   createAccount,
   createAdminSession,
   endAdminSession,
@@ -15,7 +16,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const USER_COOKIE = "coin_trade_lab_user";
-const ADMIN_COOKIE = "coin_trade_lab_admin";
 const WALLET_COOKIE = "coin_trade_lab_wallet";
 const loopback = new Set(["localhost", "127.0.0.1", "[::1]"]);
 const cookie = { httpOnly: true, sameSite: "strict", path: "/api/trade-lab" };
@@ -49,7 +49,7 @@ export async function GET(request) {
   if (!allowedOrigin(request)) return reply({ error: "Not found." }, 404);
   const view = request.nextUrl.searchParams.get("view");
   if (view === "admin") {
-    if (!(await isAdminSession(request.cookies.get(ADMIN_COOKIE)?.value))) {
+    if (!(await isAdminSession(request.cookies.get(DEMO_ADMIN_COOKIE)?.value))) {
       return reply({ error: "Sign in to view the demo admin." }, 401);
     }
     return reply(await snapshot(undefined, true));
@@ -66,11 +66,23 @@ export async function POST(request) {
   }
 
   const sessionCookie = { ...cookie, secure: origin.startsWith("https:") };
-  const body = await request.json().catch(() => null);
+  const adminCookie = { ...sessionCookie, path: "/" };
+  const nativeForm = request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded");
+  const body = nativeForm
+    ? await request.formData().then(Object.fromEntries).catch(() => null)
+    : await request.json().catch(() => null);
   if (!body) return reply({ error: "Invalid request." }, 400);
+  if (nativeForm && !["login", "logout", "setBalance"].includes(body.action)) {
+    return reply({ error: "Invalid request." }, 400);
+  }
+  const adminRedirect = (error) => {
+    const url = new URL("/ops-lab/", origin);
+    if (error) url.searchParams.set("error", error);
+    return NextResponse.redirect(url, 303);
+  };
 
   const user = request.cookies.get(USER_COOKIE)?.value;
-  const admin = request.cookies.get(ADMIN_COOKIE)?.value;
+  const admin = request.cookies.get(DEMO_ADMIN_COOKIE)?.value;
   const wallet = request.cookies.get(WALLET_COOKIE)?.value;
 
   switch (body.action) {
@@ -95,24 +107,28 @@ export async function POST(request) {
       return error ? reply({ error }, 400) : reply(await snapshot(wallet));
     }
     case "setBalance": {
-      if (!(await isAdminSession(admin))) return reply({ error: "Sign in." }, 401);
-      const error = await setDemoBalance(admin, body.accountId, body.balance);
+      if (!(await isAdminSession(admin))) return nativeForm ? adminRedirect() : reply({ error: "Sign in." }, 401);
+      const balance = nativeForm
+        ? (body.balance?.trim() ? Math.round(Number(body.balance) * 100) : NaN)
+        : body.balance;
+      const error = await setDemoBalance(admin, body.accountId, balance);
+      if (nativeForm) return adminRedirect(error ? "balance" : undefined);
       return error ? reply({ error }, 400) : reply(await snapshot(undefined, true));
     }
     case "login": {
       if (body.username !== "admin" || body.password !== "admin") {
-        return reply({ error: "Incorrect demo credentials." }, 401);
+        return nativeForm ? adminRedirect("login") : reply({ error: "Incorrect demo credentials." }, 401);
       }
       const session = await createAdminSession(admin);
-      if (!session) return reply({ error: "The demo has reached its session limit." }, 503);
-      const response = reply(await snapshot(undefined, true));
-      response.cookies.set(ADMIN_COOKIE, session, { ...sessionCookie, maxAge: 28_800 });
+      if (!session) return nativeForm ? adminRedirect("unavailable") : reply({ error: "The demo has reached its session limit." }, 503);
+      const response = nativeForm ? adminRedirect() : reply(await snapshot(undefined, true));
+      response.cookies.set(DEMO_ADMIN_COOKIE, session, { ...adminCookie, maxAge: 28_800 });
       return response;
     }
     case "logout": {
       await endAdminSession(admin);
-      const response = reply({ ok: true });
-      response.cookies.set(ADMIN_COOKIE, "", { ...sessionCookie, maxAge: 0 });
+      const response = nativeForm ? adminRedirect() : reply({ ok: true });
+      response.cookies.set(DEMO_ADMIN_COOKIE, "", { ...adminCookie, maxAge: 0 });
       return response;
     }
     case "start": {
