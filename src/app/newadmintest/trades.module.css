@@ -1,0 +1,38 @@
+.page {
+  min-height: 100svh;
+  padding: clamp(20px, 4vw, 48px);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+
+.page h1 { margin-bottom: 20px; font-size: 1.7rem; }
+.error { color: #ffaaa2; margin-block: 12px; }
+
+.signIn {
+  display: grid;
+  gap: 14px;
+  max-width: 320px;
+}
+
+.signIn label { display: grid; gap: 6px; color: var(--site-muted); }
+.signIn input, .signIn button { font: inherit; padding: 10px 12px; border-radius: 8px; }
+.signIn input { background: var(--site-panel); color: var(--foreground); border: 1px solid var(--site-line); }
+.signIn button {
+  justify-self: start;
+  background: var(--site-accent);
+  color: var(--background);
+  border: 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+.signIn button:disabled { opacity: .6; cursor: wait; }
+
+.tableWrap { overflow-x: auto; }
+.tableWrap table { border-collapse: collapse; width: 100%; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tableWrap :is(th, td) { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--site-line); }
+.tableWrap th { color: var(--site-muted); font-size: .85rem; }
+.identifier { font-family: var(--font-geist-mono), monospace; }
+.status { color: var(--site-muted); font-size: .8rem; font-weight: 650; }
+.status[data-status="WON"] { color: var(--site-accent); }
+.status[data-status="LOST"] { color: #ffaaa2; }
