@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import TradePriceChart from "./TradePriceChart";
 import styles from "./TradeLab.module.css";
 
 const endpoint = "/api/trade-lab/";
@@ -170,7 +171,7 @@ export default function TradeLab({ admin = false, wallet, initialData = null, in
         <>
           <section className={styles.panel}>
             <div className={styles.stats}>
-              <div><p className={styles.label}>Simulated price</p><strong>{credits(data.prices?.[asset] ?? data.price)}</strong></div>
+              {!wallet && <div><p className={styles.label}>Simulated price</p><strong>{credits(data.prices?.[asset] ?? data.price)}</strong></div>}
               {admin ? (
                 <div><p className={styles.label}>Demo accounts</p><strong>{data.accounts.length}</strong></div>
               ) : (
@@ -180,6 +181,9 @@ export default function TradeLab({ admin = false, wallet, initialData = null, in
                 <button className={styles.secondary} name="action" value="logout">Sign out</button>
               </form>}
             </div>
+            {wallet && data.prices?.[asset] != null && (
+              <TradePriceChart asset={asset} now={data.now} price={data.prices[asset]} trades={data.trades} />
+            )}
             {!admin && (
               <form className={styles.controls} onSubmit={(event) => {
                 event.preventDefault();

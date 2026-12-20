@@ -1,22 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { withLabState } from "./trade-lab-store.js";
+import { DEMO_ASSETS, demoPrice } from "./trade-lab-prices.js";
 
 export const DEMO_ADMIN_COOKIE = "coin_trade_lab_ops";
 
 const DURATIONS = new Set([10, 30, 60]);
 const STARTING_CREDITS = 0;
 const RETURN_PERCENT = 20;
-const DEMO_ASSETS = { BTC: 6_500_000, ETH: 200_000, SOL: 15_000 };
 
 const runtime = globalThis.coincentsTradeLab ??= {
   timer: null,
 };
-
-export function demoPrice(timestamp, asset = "ETH") {
-  const base = DEMO_ASSETS[asset];
-  const tick = Math.floor(timestamp / 1000) + (asset === "ETH" ? 0 : base % 97);
-  return Math.round(base + base * .007 * Math.sin(tick / 7) + base * .003 * Math.sin(tick / 2.3));
-}
 
 function scheduleSettlement(trades) {
   clearTimeout(runtime.timer);
@@ -64,10 +58,11 @@ export async function snapshot(session, admin = false) {
   const state = await updateState();
   const account = state.accounts.find(({ sessionId }) => sessionId === session);
   const trades = admin ? state.trades : state.trades.filter(({ accountId }) => accountId === account?.id);
+  const now = Date.now();
   return {
-    price: demoPrice(Date.now()),
-    now: Date.now(),
-    prices: Object.fromEntries(Object.keys(DEMO_ASSETS).map((asset) => [asset, demoPrice(Date.now(), asset)])),
+    price: demoPrice(now),
+    now,
+    prices: Object.fromEntries(Object.keys(DEMO_ASSETS).map((asset) => [asset, demoPrice(now, asset)])),
     account: account ? { id: account.id, name: account.name, balance: account.balance, walletAddress: account.walletAddress } : null,
     accounts: admin ? state.accounts.map(({ id, name, balance, walletAddress, createdAt }) => ({
       id, name, balance, createdAt,

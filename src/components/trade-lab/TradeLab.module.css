@@ -64,3 +64,7 @@
 .accountGroup summary { cursor: pointer; overflow-wrap: anywhere; }
 .accountGroup summary span { color: var(--site-muted); }
 .accountDetails { display: grid; min-width: 0; gap: 12px; margin-top: 14px; }
+
+.priceChart { display: grid; gap: 8px; min-width: 0; }
+.priceChart h2 { font-size: 1rem; }
+.chartCanvas { display: block; width: 100%; height: clamp(170px, 35vw, 280px); }
