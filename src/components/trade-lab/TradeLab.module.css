@@ -68,3 +68,18 @@
 .priceChart { display: grid; gap: 8px; min-width: 0; }
 .priceChart h2 { font-size: 1rem; }
 .chartCanvas { display: block; width: 100%; height: clamp(170px, 35vw, 280px); }
+
+.fundingActions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.fundingActions a {
+  padding: 9px 12px;
+  border: 1px solid var(--site-accent);
+  border-radius: 8px;
+  background: var(--site-accent);
+  color: var(--background);
+  font-weight: 650;
+}
+.fundingActions a + a {
+  border-color: var(--site-line);
+  background: var(--site-raised);
+  color: var(--site-accent);
+}

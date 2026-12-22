@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { fundingConfig } from "@/lib/test-funding/config";
+import { FUNDING_SESSION_COOKIE, issueFundingSession } from "@/lib/test-funding/session";
 import {
   DEMO_ADMIN_COOKIE,
   createAccount,
@@ -55,7 +57,14 @@ export async function GET(request) {
     }
     return reply(await snapshot(undefined, true));
   }
-  if (view === "wallet") return reply(await snapshot(request.cookies.get(WALLET_COOKIE)?.value));
+  if (view === "wallet") {
+    const data = await snapshot(request.cookies.get(WALLET_COOKIE)?.value);
+    const pilot = fundingConfig();
+    if (pilot?.wallets.has(data.account?.walletAddress)) {
+      data.funding = request.cookies.has(FUNDING_SESSION_COOKIE) ? "signed-in" : "sign-in";
+    }
+    return reply(data);
+  }
   return reply(await snapshot(request.cookies.get(USER_COOKIE)?.value));
 }
 
@@ -77,7 +86,7 @@ export async function POST(request) {
     return reply({ error: "Invalid request." }, 400);
   }
   const adminRedirect = (error) => {
-    const url = new URL("/ops-lab/", origin);
+    const url = new URL("/test-admin/", origin);
     if (error) url.searchParams.set("error", error);
     return NextResponse.redirect(url, 303);
   };
@@ -102,8 +111,24 @@ export async function POST(request) {
       if (!address) return reply({ error: "Wallet verification failed. Try again." }, 401);
       const session = await walletAccount(address);
       if (!session) return reply({ error: "The demo has reached its account limit." }, 503);
-      const response = reply(await snapshot(session));
+      const data = await snapshot(session);
+      const pilot = fundingConfig();
+      let pilotSession;
+      if (pilot?.origin === origin && pilot.wallets.has(address)) {
+        try {
+          pilotSession = await issueFundingSession(data.account);
+        } catch {
+          console.error("Test funding session creation failed.");
+        }
+        data.funding = pilotSession ? "signed-in" : "sign-in";
+      }
+      const response = reply(data);
       response.cookies.set(WALLET_COOKIE, session, { ...sessionCookie, maxAge: 30 * 86_400 });
+      if (pilot) {
+        response.cookies.set(FUNDING_SESSION_COOKIE, pilotSession || "", {
+          ...sessionCookie, path: "/", maxAge: pilotSession ? 1800 : 0,
+        });
+      }
       return response;
     }
     case "walletTrade": {

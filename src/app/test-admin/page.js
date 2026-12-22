@@ -10,7 +10,7 @@ const errors = {
   unavailable: "The demo has reached its session limit.",
 };
 
-export default async function OpsLabPage({ searchParams }) {
+export default async function TestAdminPage({ searchParams }) {
   const cookieStore = await cookies();
   const { error } = await searchParams;
   let initialData = null;

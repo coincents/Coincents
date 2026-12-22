@@ -30,7 +30,7 @@ export default function TradeLab({ admin = false, wallet, initialData = null, in
       const startedAt = revision.current;
       try {
         if (writing.current) return;
-        const response = await fetch(admin ? "/ops-lab/feed/" : endpoint + "?view=" + view, {
+        const response = await fetch(admin ? "/test-admin/feed/" : endpoint + "?view=" + view, {
           signal: controller.signal,
           cache: "no-store",
         });
@@ -104,6 +104,12 @@ export default function TradeLab({ admin = false, wallet, initialData = null, in
     return grouped;
   }, [admin, data]);
 
+  const adminAccounts = data?.accounts ?? [];
+  const walletAccounts = adminAccounts
+    .filter((account) => account.walletLabel)
+    .sort((first, second) => (second.createdAt ?? 0) - (first.createdAt ?? 0));
+  const otherAccounts = adminAccounts.filter((account) => !account.walletLabel);
+
   const walletSignedIn = !wallet || Boolean(wallet.address &&
     data?.account?.walletAddress === wallet.address);
 
@@ -115,15 +121,29 @@ export default function TradeLab({ admin = false, wallet, initialData = null, in
       <header className={styles.header}>
         <div>
           <p className={styles.label}>Simulation · demo credits</p>
-          <h1>{admin ? "Trade Lab Admin" : wallet ? "Test dashboard" : "Trade Lab"}</h1>
+          <h1>{admin ? "Test admin" : wallet ? "Test dashboard" : "Trade Lab"}</h1>
         </div>
         {wallet ? wallet.connectButton : (
-          <a href={admin ? "/test-dashboard/" : "/ops-lab/"}>{admin ? "Test dashboard" : "Admin view"}</a>
+          <a href={admin ? "/test-dashboard/" : "/test-admin/"}>{admin ? "Test dashboard" : "Admin view"}</a>
         )}
       </header>
 
+      {wallet && (
+        <nav className={styles.fundingActions} aria-label="Test funding">
+          <a href="/test-dashboard/funds/#deposit">Deposit</a>
+          <a href="/test-dashboard/funds/#withdraw">Withdraw</a>
+        </nav>
+      )}
+
+      {signedInAdmin && (
+        <nav className={styles.fundingActions} aria-label="Test funding management">
+          <a href="/test-admin/funds/#deposit">Deposits</a>
+          <a href="/test-admin/funds/#withdraw">Withdrawals</a>
+        </nav>
+      )}
+
       {error && <p role="alert" className={styles.error}>
-        {error}{error === "Live updates are unavailable." && <> <a href="/ops-lab/">Refresh</a></>}
+        {error}{error === "Live updates are unavailable." && <> <a href="/test-admin/">Refresh</a></>}
       </p>}
       {!ready && <p role="status">Loading the trade lab…</p>}
 
@@ -173,9 +193,12 @@ export default function TradeLab({ admin = false, wallet, initialData = null, in
             <div className={styles.stats}>
               {!wallet && <div><p className={styles.label}>Simulated price</p><strong>{credits(data.prices?.[asset] ?? data.price)}</strong></div>}
               {admin ? (
-                <div><p className={styles.label}>Demo accounts</p><strong>{data.accounts.length}</strong></div>
+                <div><p className={styles.label}>Verified wallets</p><strong>{walletAccounts.length}</strong></div>
               ) : (
                 <div><p className={styles.label}>{data.account.name} · Available demo credits</p><strong>{credits(data.account.balance)}</strong></div>
+              )}
+              {wallet && data.funding === "sign-in" && (
+                <button disabled={busy} onClick={() => send({ action: "walletSignIn" })}>Verify wallet for test funds</button>
               )}
               {admin && <form method="post" action={endpoint}>
                 <button className={styles.secondary} name="action" value="logout">Sign out</button>
@@ -216,12 +239,22 @@ export default function TradeLab({ admin = false, wallet, initialData = null, in
           </section>
 
           {admin ? (
-            <section className={styles.panel}>
-              <h2>Accounts</h2>
-              {data.accounts.length === 0 ? <p>No accounts yet.</p> : data.accounts.map((account) => (
-                <AccountGroup key={account.id} account={account} trades={tradesByAccount.get(account.id) ?? []} />
-              ))}
-            </section>
+            <>
+              <section className={styles.panel}>
+                <h2>Test wallets</h2>
+                {walletAccounts.length === 0 ? <p>No wallets have signed in yet.</p> : walletAccounts.map((account) => (
+                  <AccountGroup key={account.id} account={account} trades={tradesByAccount.get(account.id) ?? []} />
+                ))}
+              </section>
+              {otherAccounts.length > 0 && (
+                <section className={styles.panel}>
+                  <h2>Other demo accounts</h2>
+                  {otherAccounts.map((account) => (
+                    <AccountGroup key={account.id} account={account} trades={tradesByAccount.get(account.id) ?? []} />
+                  ))}
+                </section>
+              )}
+            </>
           ) : (
             <section className={styles.panel}>
               <h2>Trades</h2>
@@ -241,12 +274,12 @@ function AccountGroup({ account, trades }) {
   return (
     <details className={styles.accountGroup} onToggle={(event) => setExpanded(event.currentTarget.open)}>
       <summary>
-        <strong>{account.name || `Account ${accountNumber}`}</strong>
+        <strong>{account.name || (account.walletLabel ? "Name pending" : `Account ${accountNumber}`)}</strong>
+        {account.walletLabel && <span> · {account.walletLabel}</span>}
         <span> · {accountNumber} · {credits(account.balance)} credits · {trades.length} {trades.length === 1 ? "trade" : "trades"}</span>
       </summary>
       {expanded && (
         <div className={styles.accountDetails}>
-          {account.walletLabel && <p className={styles.label}>{account.walletLabel}</p>}
           <form className={styles.balanceEdit} method="post" action={endpoint}>
             <input type="hidden" name="action" value="setBalance" />
             <input type="hidden" name="accountId" value={account.id} />

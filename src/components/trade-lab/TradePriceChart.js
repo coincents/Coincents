@@ -4,7 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { demoPrice } from "@/lib/trade-lab-prices";
 import styles from "./TradeLab.module.css";
 
-const WINDOW_MS = 120_000;
+const CANDLE_MS = 5000;
+const CANDLE_COUNT = 24;
+const WINDOW_MS = CANDLE_MS * CANDLE_COUNT;
+const DOWN_CANDLE = "#ff9a8e";
 const formatPrice = (value) => (value / 100).toLocaleString("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
@@ -16,7 +19,7 @@ const formatTime = (timestamp) => new Date(timestamp).toLocaleTimeString([], {
 export default function TradePriceChart({ asset, now, price, trades }) {
   const canvas = useRef(null);
   const [width, setWidth] = useState(0);
-  const start = now - WINDOW_MS;
+  const start = Math.floor(now / CANDLE_MS) * CANDLE_MS - (CANDLE_COUNT - 1) * CANDLE_MS;
   const { entries, latest } = useMemo(() => {
     const matching = trades.filter((trade) => (trade.asset ?? "ETH") === asset);
     return {
@@ -54,12 +57,25 @@ export default function TradePriceChart({ asset, now, price, trades }) {
     const bottom = height - 24;
     if (right <= left || bottom <= top) return;
 
-    const samples = Array.from({ length: 121 }, (_, index) => {
-      const timestamp = start + index * 1000;
-      return { timestamp, value: demoPrice(timestamp, asset) };
+    const candles = Array.from({ length: CANDLE_COUNT }, (_, index) => {
+      const timestamp = start + index * CANDLE_MS;
+      const values = [];
+      for (let tick = timestamp; tick <= now && tick < timestamp + CANDLE_MS; tick += 1000) {
+        values.push(demoPrice(tick, asset));
+      }
+      if (index === CANDLE_COUNT - 1) values.push(price);
+      return {
+        timestamp,
+        open: values[0],
+        close: values.at(-1),
+        low: Math.min(...values),
+        high: Math.max(...values),
+      };
     });
-    samples[samples.length - 1].value = price;
-    const prices = [...samples.map(({ value }) => value), ...entries.map(({ openPrice }) => openPrice)];
+    const prices = [
+      ...candles.flatMap(({ low, high }) => [low, high]),
+      ...entries.map(({ openPrice }) => openPrice),
+    ];
     const low = Math.min(...prices);
     const high = Math.max(...prices);
     const margin = Math.max(1, (high - low) * .08);
@@ -80,14 +96,28 @@ export default function TradePriceChart({ asset, now, price, trades }) {
       context.fillText(formatPrice(value), right + 8, row);
     }
 
+    const bodyWidth = Math.max(2, Math.min(14, (right - left) / CANDLE_COUNT * .62));
+    for (const { timestamp, open, close, low, high } of candles) {
+      const column = x(timestamp + CANDLE_MS / 2);
+      const color = close >= open ? accent : DOWN_CANDLE;
+      context.strokeStyle = color;
+      context.fillStyle = color;
+      context.beginPath();
+      context.moveTo(column, y(high));
+      context.lineTo(column, y(low));
+      context.stroke();
+      context.fillRect(column - bodyWidth / 2, y(Math.max(open, close)), bodyWidth, Math.max(1, Math.abs(y(close) - y(open))));
+    }
+
+    context.save();
     context.strokeStyle = accent;
-    context.lineWidth = 2;
+    context.globalAlpha = .65;
+    context.setLineDash([4, 4]);
     context.beginPath();
-    samples.forEach(({ timestamp, value }, index) => {
-      if (index === 0) context.moveTo(x(timestamp), y(value));
-      else context.lineTo(x(timestamp), y(value));
-    });
+    context.moveTo(left, y(price));
+    context.lineTo(right, y(price));
     context.stroke();
+    context.restore();
 
     for (const trade of entries) {
       const column = x(trade.openedAt);
@@ -104,20 +134,20 @@ export default function TradePriceChart({ asset, now, price, trades }) {
 
     context.fillStyle = accent;
     context.beginPath();
-    context.arc(right, y(price), 4, 0, Math.PI * 2);
+    context.arc(right, y(price), 3, 0, Math.PI * 2);
     context.fill();
     context.fillStyle = muted;
     context.textAlign = "left";
     context.fillText("2 min ago", left, height - 7);
     context.textAlign = "right";
     context.fillText("Now", right, height - 7);
-  }, [asset, entries, price, start, width]);
+  }, [asset, entries, now, price, start, width]);
 
   return (
     <figure className={styles.priceChart}>
       <figcaption className={styles.stats}>
         <div>
-          <h2>{asset} simulated price</h2>
+          <h2>{asset} simulated price · 5s candles</h2>
           <strong>{formatPrice(price)}</strong>
         </div>
         {latest && <div>
@@ -129,7 +159,7 @@ export default function TradePriceChart({ asset, now, price, trades }) {
         ref={canvas}
         className={styles.chartCanvas}
         role="img"
-        aria-label={`Two-minute ${asset} simulated price chart. Current price ${formatPrice(price)}. ${entries.length} trade entries in view.`}
+        aria-label={`Two-minute ${asset} simulated candlestick chart. Current price ${formatPrice(price)}. ${entries.length} trade entries in view.`}
       />
       {entries.length > 0 && <p className={styles.label}>↑ Up entry · ↓ Down entry</p>}
     </figure>
